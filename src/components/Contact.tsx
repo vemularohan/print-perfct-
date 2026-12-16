@@ -112,7 +112,7 @@ const Contact = () => {
               allowFullScreen
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              title="Surya Enterprises - Ayodhya Nagar, Quthbullapur, Hyderabad"
+              title="Suriyan Prints - Ayodhya Nagar, Quthbullapur, Hyderabad"
             />
           </motion.div>
         </div>

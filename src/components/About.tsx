@@ -32,7 +32,7 @@ const About = () => {
               Trusted Printing Partner in Hyderabad
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-6">
-              Surya Enterprises is a trusted Hyderabad-based printing company providing high-quality custom printed T-shirts and corporate gifting solutions. Located in Ayodhya Nagar, Quthbullapur, we have been serving the local community and businesses with dedication and commitment to quality.
+              Suriyan Prints is a trusted Hyderabad-based printing company providing high-quality custom printed T-shirts and corporate gifting solutions. Located in Ayodhya Nagar, Quthbullapur, we have been serving the local community and businesses with dedication and commitment to quality.
             </p>
             <p className="text-muted-foreground leading-relaxed mb-8">
               We serve businesses, colleges, events, teams, and organizations with bulk orders, creative designs, fast delivery, and competitive pricing. Whether you need 50 T-shirts or 5,000, we deliver on time with premium quality.

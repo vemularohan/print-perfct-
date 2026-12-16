@@ -24,7 +24,6 @@ const Footer = () => {
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2 mb-4">
               <span className="text-xl font-bold font-heading text-gradient">Suriyan Prints</span>
-              <span className="text-xs px-2 py-0.5 rounded bg-white/10 text-white/80">Surya Enterprises</span>
             </div>
             <p className="text-secondary-foreground/70 text-sm leading-relaxed mb-4 max-w-sm">
               Hyderabad's trusted partner for custom T-shirt printing, corporate gifting, uniforms, and promotional merchandise. Fast turnaround & precision quality.
@@ -136,7 +135,7 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="border-t border-secondary-foreground/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-secondary-foreground/60">
           <div>
-            © {new Date().getFullYear()} Suriyan Prints (Surya Enterprises). All rights reserved.
+            © {new Date().getFullYear()} Suriyan Prints. All rights reserved.
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link to="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link>

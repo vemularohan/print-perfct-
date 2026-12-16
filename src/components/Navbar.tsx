@@ -3,6 +3,7 @@ import { Menu, X, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import logoUrl from "../../assets/suriyanprintslogo.png";
 
 // Prefetch map for route-based pages
 const routePrefetchMap: Record<string, () => Promise<unknown>> = {
@@ -89,7 +90,7 @@ const Navbar = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
           <Link to="/" className="flex items-center gap-2" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-            <img src="/suryalogotransparent.png" alt="Surya Enterprises" className="h-10 md:h-12 w-auto object-contain" />
+            <img src={logoUrl} alt="Suriyan Prints" className="h-10 md:h-12 w-auto object-contain" />
           </Link>
 
           <div className="hidden lg:flex items-center gap-8">
