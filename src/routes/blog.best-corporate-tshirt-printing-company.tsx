@@ -3,6 +3,7 @@ import { BlogPostTemplate } from "@/components/blog-post-template";
 
 export const Route = createFileRoute("/blog/best-corporate-tshirt-printing-company")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/blog/best-corporate-tshirt-printing-company" }],
     meta: [
       { title: "How to Choose the Best Corporate T-Shirt Printing Company" },
       { name: "description", content: "Learn how to choose the best corporate t-shirt printing vendor for your company uniforms, welcome kits, and promotional apparel." }
@@ -38,7 +39,7 @@ function BlogPage() {
       h1="How to Choose the Best Corporate T-Shirt Printing Company"
       introImage="/images/corporate-t-shirts.webp"
       contentHtml={CONTENT_HTML}
-      canonicalUrl="https://suriyanprints.vercel.app/blog/best-corporate-tshirt-printing-company"
+      canonicalUrl="https://www.suriyanprints.com/blog/best-corporate-tshirt-printing-company"
     />
   );
 }

@@ -1,7 +1,21 @@
+export type SiteRoutePath =
+  | "/"
+  | "/explore"
+  | "/business-cards"
+  | "/photo-gifts"
+  | "/clothing-bags"
+  | "/design-services"
+  | "/stationery"
+  | "/drinkware"
+  | "/pens"
+  | "/stamps"
+  | "/labels-stickers"
+  | "/product/$slug";
+
 export type Category = {
   slug: string;
   name: string;
-  route: string;
+  route: SiteRoutePath;
   subCategories: string[];
   blurb: string;
 };
@@ -17,7 +31,7 @@ export type HomepageCategory = {
 
 export type NavTab = {
   label: string;
-  to: string;
+  to: SiteRoutePath;
   subCategories?: string[];
   hot?: boolean;
   cta?: boolean;
@@ -128,39 +142,10 @@ export const CATEGORIES: Category[] = [
 
 export const NAV_TABS: NavTab[] = [
   { label: "Home", to: "/" },
-  { label: "Explore All", to: "/explore" },
-  {
-    label: "T-Shirts",
-    to: "/clothing-bags",
-    subCategories: ["T-Shirts", "Polo T-Shirts", "Hoodies"],
-  },
-  {
-    label: "Sports Jerseys",
-    to: "/product/sports-jerseys",
-  },
-  {
-    label: "Caps",
-    to: "/clothing-bags",
-    subCategories: ["Caps"],
-  },
-  {
-    label: "Bottles",
-    to: "/drinkware",
-    subCategories: ["Water Bottles", "Travel Mugs", "Tumblers"],
-  },
-  {
-    label: "Corporate Gifts",
-    to: "/photo-gifts",
-    subCategories: ["Welcome Kits", "Photo Mugs", "Gift Sets"],
-  },
-  {
-    label: "Business Printing",
-    to: "/stationery",
-    subCategories: ["Letterheads", "Envelopes", "Notebooks", "Folders"],
-  },
-  { label: "Bulk Orders", to: "/", hash: "bulk-orders" },
-  { label: "Event Orders", to: "/", hash: "event-orders" },
-  { label: "About", to: "/", hash: "about" },
-  { label: "Contact", to: "/", hash: "contact" },
-  { label: "Get Quote", to: "/", hash: "quote", cta: true },
+  { label: "Our Products", to: "/explore" },
+  { label: "Our Services", to: "/", hash: "services" },
+  { label: "Gallery", to: "/", hash: "gallery" },
+  { label: "About Us", to: "/", hash: "about" },
+  { label: "Contact Us", to: "/", hash: "quote" },
+  { label: "Get a Quote", to: "/", hash: "quote", cta: true },
 ];

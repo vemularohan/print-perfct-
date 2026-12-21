@@ -3,9 +3,10 @@ import { ServicePageTemplate } from "@/components/service-page-template";
 
 export const Route = createFileRoute("/services/round-neck-tshirts")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/services/round-neck-tshirts" }],
     meta: [
       { title: "Round Neck T-Shirt Printing Hyderabad — Custom Printed Tees" },
-      { name: "description", content: "Print custom round neck t-shirts in Hyderabad. High-quality 100% bio-washed cotton, vibrant DTF prints, and screen printing with express shipping in Hitech City, Madhapur, and Secunderabad." },
+      { name: "description", content: "Custom round neck t-shirts in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote." },
       { name: "keywords", content: "round neck t shirt printing, printed t shirts Hyderabad, custom promotional tshirts" }
     ]
   }),
@@ -42,14 +43,14 @@ function ServicePage() {
   return (
     <ServicePageTemplate
       title="Round Neck T-Shirt Printing Hyderabad — Custom Printed Tees"
-      description="Print custom round neck t-shirts in Hyderabad. High-quality 100% bio-washed cotton, vibrant DTF prints, and screen printing with express shipping in Hitech City, Madhapur, and Secunderabad."
+      description="Custom round neck t-shirts in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote."
       h1="Round Neck T-Shirts"
       tagline="Vibrant Printed Wear"
       introImage="/images/printed-round-neck-tshirts.webp"
       contentHtml={CONTENT_HTML}
       features={FEATURES}
       faqs={FAQs}
-      canonicalUrl="https://suriyanprints.vercel.app/services/round-neck-tshirts"
+      canonicalUrl="https://www.suriyanprints.com/services/round-neck-tshirts"
     />
   );
 }

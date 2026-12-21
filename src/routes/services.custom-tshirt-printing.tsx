@@ -3,13 +3,14 @@ import { ServicePageTemplate } from "@/components/service-page-template";
 
 export const Route = createFileRoute("/services/custom-tshirt-printing")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/services/custom-tshirt-printing" }],
     meta: [
       { title: "Custom T-Shirt Printing in Hyderabad — Suriyan Prints" },
-      { name: "description", content: "Looking for premium custom t-shirt printing in Hyderabad? Suriyan Prints offers high-quality round neck, polo, and event t-shirts with express delivery in Gachibowli, Hitech City, Madhapur, and Kukatpally." },
+      { name: "description", content: "Custom custom t-shirt printing in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote." },
       { name: "keywords", content: "custom t shirt printing Hyderabad, t shirt printing Hyderabad, bulk t shirt printing Hyderabad, custom logo t shirts Hyderabad" },
       { property: "og:title", content: "Custom T-Shirt Printing in Hyderabad — Suriyan Prints" },
-      { property: "og:description", content: "Premium quality custom printed t-shirts in Hyderabad. Bulk printing, DTF, screen printing, and custom embroidery services with fast delivery." },
-      { property: "og:image", content: "https://suriyanprints.vercel.app/images/custom-t-shirt-printing-hyderabad.webp" },
+      { property: "og:description", content: "Custom custom t-shirt printing in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote." },
+      { property: "og:image", content: "https://www.suriyanprints.com/images/custom-t-shirt-printing-hyderabad.webp" },
       { name: "twitter:card", content: "summary_large_image" }
     ],
   }),
@@ -54,14 +55,14 @@ function ServicePage() {
   return (
     <ServicePageTemplate
       title="Custom T-Shirt Printing in Hyderabad — Suriyan Prints"
-      description="Looking for premium custom t-shirt printing in Hyderabad? Suriyan Prints offers high-quality round neck, polo, and event t-shirts with express delivery in Gachibowli, Hitech City, Madhapur, and Kukatpally."
+      description="Custom custom t-shirt printing in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote."
       h1="Custom T-Shirt Printing"
       tagline="T-Shirt Printing Hyderabad"
       introImage="/images/custom-t-shirt-printing-hyderabad.webp"
       contentHtml={CONTENT_HTML}
       features={FEATURES}
       faqs={FAQs}
-      canonicalUrl="https://suriyanprints.vercel.app/services/custom-tshirt-printing"
+      canonicalUrl="https://www.suriyanprints.com/services/custom-tshirt-printing"
     />
   );
 }

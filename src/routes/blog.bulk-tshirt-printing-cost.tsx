@@ -3,9 +3,10 @@ import { BlogPostTemplate } from "@/components/blog-post-template";
 
 export const Route = createFileRoute("/blog/bulk-tshirt-printing-cost")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/blog/bulk-tshirt-printing-cost" }],
     meta: [
-      { title: "How Much Does Bulk T-Shirt Printing Cost? — Pricing Guide" },
-      { name: "description", content: "Learn the factors that determine bulk t-shirt printing costs in Hyderabad, including quantity, fabric GSM, embroidery details, and printing types." }
+      { title: "How Bulk T-Shirt Printing Quotes Are Calculated | Suriyan Prints" },
+      { name: "description", content: "Learn what details to share when requesting a bulk T-shirt printing quote in Hyderabad." }
     ]
   }),
   component: BlogPage
@@ -13,32 +14,32 @@ export const Route = createFileRoute("/blog/bulk-tshirt-printing-cost")({
 
 const CONTENT_HTML = `
   <p>
-    Planning custom merchandise requires understanding the cost drivers. Here is our pricing guide answering <strong>how much bulk t-shirt printing costs</strong> in Hyderabad:
+    The cost of a custom T-shirt order depends on the product and requirements. Share the details below with Suriyan Prints to request a quote:
   </p>
   <h3>1. Order Quantity</h3>
   <p>
-    Ordering higher quantities reduces the setup costs per unit (especially for screen printing). Pricing typically drops significantly for orders of 25+, 50+, and 100+ units.
+    Include the quantity you need. The team can then confirm which options are available for the size of your order.
   </p>
   <h3>2. Customization Method</h3>
   <p>
-    DTF printing is cost-effective for multi-color detailed prints in smaller runs. Logo embroidery is priced based on stitch count (density), and screen printing offers maximum savings for large bulk runs.
+    Describe your artwork, print placement, and preferred finish. You can also ask whether printing or embroidery is suitable for your design.
   </p>
-  <h3>3. Fabric GSM and Style</h3>
+  <h3>3. Product and Design Details</h3>
   <p>
-    Standard 180gsm combed cotton round-necks start around ₹299, while premium 220gsm pique polos start around ₹349. Heavyweight 240gsm oversized streetwear tees and loopknit hoodies range from ₹799.
+    Mention the style, sizes, colours, and any other requirements. Pricing and availability are confirmed after the details are reviewed; this page does not list fixed prices.
   </p>
 `;
 
 function BlogPage() {
   return (
     <BlogPostTemplate
-      title="How Much Does Bulk T-Shirt Printing Cost? — Pricing Guide"
-      description="Learn the factors that determine bulk t-shirt printing costs in Hyderabad, including quantity, fabric GSM, embroidery details, and printing types."
+      title="How Bulk T-Shirt Printing Quotes Are Calculated"
+      description="Learn what details to share when requesting a bulk T-shirt printing quote in Hyderabad."
       publishDate="2026-07-24"
-      h1="How Much Does Bulk T-Shirt Printing Cost?"
+      h1="How Bulk T-Shirt Printing Quotes Are Calculated"
       introImage="/images/printed-round-neck-tshirts.webp"
       contentHtml={CONTENT_HTML}
-      canonicalUrl="https://suriyanprints.vercel.app/blog/bulk-tshirt-printing-cost"
+      canonicalUrl="https://www.suriyanprints.com/blog/bulk-tshirt-printing-cost"
     />
   );
 }

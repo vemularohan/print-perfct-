@@ -221,12 +221,12 @@ const PrivacyPolicyPage = () => {
             <p className="text-base sm:text-lg text-white/85 max-w-3xl leading-relaxed">
               We value your trust. This Privacy Policy details how Suriyan Prints collects, handles, safeguards, and protects your information across{" "}
               <a
-                href="https://suriyanprints.vercel.app/"
+                href="https://www.suriyanprints.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-primary hover:underline font-medium underline-offset-4"
               >
-                https://suriyanprints.vercel.app/
+                https://www.suriyanprints.com/
               </a>
               , including specific disclosures regarding Google Ads, Google Analytics, cookies, and your data rights.
             </p>
@@ -491,9 +491,9 @@ const PrivacyPolicyPage = () => {
                   This Privacy Policy details how Suriyan Prints collects, handles, stores, processes, and protects your information when you access or interact with our official website located at:
                 </p>
                 <div className="p-3.5 bg-muted/60 rounded-xl border border-border text-foreground font-mono text-xs flex items-center justify-between">
-                  <span>https://suriyanprints.vercel.app/</span>
+                  <span>https://www.suriyanprints.com/</span>
                   <a
-                    href="https://suriyanprints.vercel.app/"
+                    href="https://www.suriyanprints.com/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-primary hover:underline flex items-center gap-1 font-sans text-xs"

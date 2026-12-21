@@ -3,9 +3,10 @@ import { ServicePageTemplate } from "@/components/service-page-template";
 
 export const Route = createFileRoute("/services/polo-tshirts")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/services/polo-tshirts" }],
     meta: [
       { title: "Custom Polo T-Shirt Printing Hyderabad — Branded Collared Tees" },
-      { name: "description", content: "Looking for premium collared polo shirts? Suriyan Prints is a top custom polo t-shirt printing company in Hyderabad, serving Gachibowli, Kukatpally, Hitech City, and Secunderabad with bulk pricing." },
+      { name: "description", content: "Custom polo t-shirts in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote." },
       { name: "keywords", content: "polo t shirt printing, corporate polo shirts, customized polo t shirts Hyderabad" }
     ]
   }),
@@ -42,14 +43,14 @@ function ServicePage() {
   return (
     <ServicePageTemplate
       title="Custom Polo T-Shirt Printing Hyderabad — Branded Collared Tees"
-      description="Looking for premium collared polo shirts? Suriyan Prints is a top custom polo t-shirt printing company in Hyderabad, serving Gachibowli, Kukatpally, Hitech City, and Secunderabad with bulk pricing."
+      description="Custom polo t-shirts in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote."
       h1="Polo T-Shirts"
       tagline="Collared Brand Wear"
       introImage="/images/polo-t-shirt-printing.webp"
       contentHtml={CONTENT_HTML}
       features={FEATURES}
       faqs={FAQs}
-      canonicalUrl="https://suriyanprints.vercel.app/services/polo-tshirts"
+      canonicalUrl="https://www.suriyanprints.com/services/polo-tshirts"
     />
   );
 }

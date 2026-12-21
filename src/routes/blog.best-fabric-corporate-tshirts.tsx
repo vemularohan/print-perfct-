@@ -3,6 +3,7 @@ import { BlogPostTemplate } from "@/components/blog-post-template";
 
 export const Route = createFileRoute("/blog/best-fabric-corporate-tshirts")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/blog/best-fabric-corporate-tshirts" }],
     meta: [
       { title: "Best Fabric for Corporate T-Shirts — Polos & Round Necks" },
       { name: "description", content: "Discover the best fabrics for corporate uniform t-shirts, including pique cotton, combed cotton, and dry-fit blends." }
@@ -38,7 +39,7 @@ function BlogPage() {
       h1="Best Fabric for Corporate T-Shirts"
       introImage="/images/corporate-t-shirts.webp"
       contentHtml={CONTENT_HTML}
-      canonicalUrl="https://suriyanprints.vercel.app/blog/best-fabric-corporate-tshirts"
+      canonicalUrl="https://www.suriyanprints.com/blog/best-fabric-corporate-tshirts"
     />
   );
 }

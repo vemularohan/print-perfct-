@@ -33,20 +33,16 @@ export function BlogPostTemplate({
             "@id": canonicalUrl,
             "headline": h1,
             "description": description,
-            "image": `https://suriyanprints.vercel.app${introImage}`,
+            "image": `https://www.suriyanprints.com${introImage}`,
             "datePublished": publishDate,
             "author": {
               "@type": "Organization",
               "name": "Suriyan Prints",
-              "url": "https://suriyanprints.vercel.app/"
+              "url": "https://www.suriyanprints.com/"
             },
             "publisher": {
               "@type": "Organization",
               "name": "Suriyan Prints",
-              "logo": {
-                "@type": "ImageObject",
-                "url": "https://suriyanprints.vercel.app/suriyanprintslogo.png"
-              }
             },
             "mainEntityOfPage": {
               "@type": "WebPage",
@@ -82,7 +78,7 @@ export function BlogPostTemplate({
 
       <section className="container-page py-12 md:py-16 max-w-3xl">
         <div className="rounded-3xl overflow-hidden aspect-video bg-muted border border-border/80 shadow-md mb-8">
-          <img src={introImage} alt={h1} className="w-full h-full object-cover" />
+          <img src={introImage} alt={h1} className="w-full h-full object-cover" loading="lazy" decoding="async" />
         </div>
 
         <article className="prose prose-slate max-w-none space-y-6 text-foreground text-sm leading-7">
@@ -92,12 +88,12 @@ export function BlogPostTemplate({
         {/* CTA box at end of article */}
         <div className="mt-12 rounded-3xl bg-surface border border-border p-6 md:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="text-left">
-            <h4 className="font-extrabold text-base mb-1">Need Customized T-Shirt Printing?</h4>
-            <p className="text-xs text-muted-foreground">Get a direct corporate quotation with express delivery in Hyderabad.</p>
+            <h4 className="font-extrabold text-base mb-1">Need a custom printing quote?</h4>
+            <p className="text-xs text-muted-foreground">Share your product and customisation requirements with Suriyan Prints.</p>
           </div>
           <div className="flex gap-3 shrink-0">
-            <Link to="/#quote" className="btn-primary py-2.5 px-5 rounded-xl font-bold text-xs">
-              Get Free Quote
+            <Link to="/" hash="quote" className="btn-primary py-2.5 px-5 rounded-xl font-bold text-xs">
+              Get a Quote
             </Link>
             <a
               href={whatsappUrl(`Hi Suriyan Prints! I read your article '${h1}' and want custom print assistance.`)}

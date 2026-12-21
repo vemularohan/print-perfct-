@@ -12,6 +12,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { CookieBanner } from "@/components/ui/cookie-banner";
+import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 
 function NotFoundComponent() {
   return (
@@ -78,13 +79,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "SuriyanPrints — Custom Printing, Merchandise & Design" },
-      { name: "description", content: "Custom visiting cards, t-shirts, signs, stationery and more. Fast delivery across India with quality you can trust." },
-      { name: "author", content: "SuriyanPrints" },
-      { property: "og:title", content: "SuriyanPrints — Custom Printing & Merchandise" },
-      { property: "og:description", content: "Custom printing, merchandise and design services for small businesses across India." },
+      { title: "Suriyan Prints | Custom Printing & Corporate Gifts" },
+      { name: "description", content: "Custom T-shirt printing, apparel, corporate gifts, and promotional merchandise in Hyderabad." },
+      { name: "author", content: "Suriyan Prints" },
+      { property: "og:title", content: "Suriyan Prints | Custom Printing & Corporate Gifts" },
+      { property: "og:description", content: "Custom printing, apparel, and corporate gifts in Hyderabad. Request a quote for your requirements." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "og:site_name", content: "Suriyan Prints" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: RootComponent,
@@ -105,6 +107,7 @@ function RootComponent() {
           <Outlet />
         </main>
         <Footer />
+        <FloatingWhatsApp />
       </div>
     </QueryClientProvider>
   );

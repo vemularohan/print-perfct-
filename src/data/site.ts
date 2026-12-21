@@ -11,20 +11,26 @@ export function whatsappUrl(message: string) {
 
 export function buildQuoteMessage(data: {
   name: string;
-  company: string;
+  product: string;
   email: string;
   phone: string;
-  product: string;
-  details: string;
+  company?: string;
+  quantity?: string;
+  customisation?: string;
+  message?: string;
+  details?: string;
 }) {
   return [
     "Hi Suriyan Prints, I'd like a quote:",
     "",
     `Name: ${data.name}`,
-    `Company: ${data.company}`,
+    ...(data.company ? [`Company: ${data.company}`] : []),
     `Email: ${data.email}`,
     `Phone: ${data.phone}`,
     `Product: ${data.product}`,
-    `Details: ${data.details}`,
+    ...(data.quantity ? [`Quantity: ${data.quantity}`] : []),
+    ...(data.customisation ? [`Customisation: ${data.customisation}`] : []),
+    ...(data.details ? [`Details: ${data.details}`] : []),
+    ...(data.message?.trim() ? [`Additional message: ${data.message.trim()}`] : []),
   ].join("\n");
 }

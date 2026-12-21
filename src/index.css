@@ -4,6 +4,29 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn-primary {
+    @apply rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply rounded-lg border border-primary bg-white px-6 py-3 font-semibold text-primary transition-all hover:bg-primary/5 active:scale-[0.98];
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Performance Optimizations */
 * {
   -webkit-font-smoothing: antialiased;
@@ -43,6 +66,10 @@ body {
     /* Cards & Surfaces */
     --card: 0 0% 100%;
     --card-foreground: 221 39% 11%;
+    --surface: 220 20% 98%;
+    --footer: 221 39% 11%;
+    --footer-foreground: 0 0% 98%;
+    --success: 142 71% 37%;
     --popover: 0 0% 100%;
     --popover-foreground: 221 39% 11%;
 
@@ -110,6 +137,10 @@ body {
 
     --card: 221 39% 10%;
     --card-foreground: 210 40% 98%;
+    --surface: 221 39% 9%;
+    --footer: 221 39% 5%;
+    --footer-foreground: 210 40% 98%;
+    --success: 142 71% 45%;
 
     --popover: 221 39% 10%;
     --popover-foreground: 210 40% 98%;
@@ -467,4 +498,19 @@ html {
 /* Pause marquee on hover for better readability */
 .marquee-container:hover .marquee-track {
   animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

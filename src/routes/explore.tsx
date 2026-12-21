@@ -1,168 +1,194 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Gift, ShieldCheck, Sparkles, MessageCircle } from "lucide-react";
-import { FadeIn } from "@/components/ui/fade-in";
+import { useState } from "react";
+import { ArrowRight, Search } from "lucide-react";
+import { ProductCard } from "@/components/product-card";
+import { PRODUCTS } from "@/data/products";
 import { whatsappUrl } from "@/data/site";
 
 export const Route = createFileRoute("/explore")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    q: typeof search.q === "string" ? search.q : "",
+  }),
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/explore" }],
     meta: [
-      { title: "Explore All Categories — SuriyanPrints" },
-      { name: "description", content: "Explore premium custom merchandise, embroidered apparel, welcome kits, corporate gifts and professional printing services." },
+      { title: "Browse Custom Printing Products | Suriyan Prints" },
+      {
+        name: "description",
+        content:
+          "Browse custom apparel, corporate gifts, drinkware, and printing products from Suriyan Prints in Hyderabad.",
+      },
     ],
   }),
   component: ExplorePage,
 });
 
-const EXPLORE_CATEGORIES = [
+const categories = [
   {
-    name: "Welcome Kits",
-    description: "Premium curated welcome kits and employee onboarding gift boxes.",
-    image: "/images/welcome-kit.png",
-    to: "/photo-gifts",
-    search: { sub: "Welcome Kits" },
-    badge: "Most Popular",
-  },
-  {
-    name: "Custom T-Shirts",
-    description: "High-quality round neck cotton t-shirts with vibrant custom prints.",
+    name: "Custom T-Shirts & Apparel",
+    description: "T-shirts, polo shirts, jerseys, caps, and bags.",
     image: "/images/custom-tshirts.png",
     to: "/clothing-bags",
-    search: { sub: "T-Shirts" },
-  },
-  {
-    name: "Polo T-Shirts",
-    description: "Refined branded polo shirts, perfect for team wear and events.",
-    image: "/images/polo-tshirts.png",
-    to: "/clothing-bags",
-    search: { sub: "Polo T-Shirts" },
-  },
-  {
-    name: "Hoodies & Sweatshirts",
-    description: "Cozy, heavy-duty fleece hoodies with print or embroidery finishes.",
-    image: "/images/classic-custom-hoodie-beige.png",
-    to: "/clothing-bags",
-    search: { sub: "Hoodies" },
-  },
-  {
-    name: "Embroidery Services",
-    description: "High-density Japanese stitched logos for a premium corporate uniform finish.",
-    image: "/images/dress-shirts.png",
-    to: "/clothing-bags",
-    search: { sub: "Embroidery" },
-    badge: "Premium",
-  },
-  {
-    name: "DTF Printing",
-    description: "Vibrant, stretchable direct-to-film prints for colorful designs.",
-    image: "/images/banners.png",
-    to: "/clothing-bags",
-    search: { sub: "DTF Prints" },
   },
   {
     name: "Corporate Gifts",
-    description: "Branded travel mugs, bottles, notebook gift sets, and custom items.",
+    description: "Branded gift sets and merchandise for teams and clients.",
     image: "/images/photo-gifts.png",
     to: "/photo-gifts",
   },
   {
-    name: "Office Merchandise",
-    description: "Business cards, personalized diaries, pens, folders, and stationery.",
-    image: "/images/notebooks.png",
+    name: "Custom Drinkware",
+    description: "Bottles, mugs, and other drinkware options.",
+    image: "/images/water-bottles.png",
+    to: "/drinkware",
+  },
+  {
+    name: "Business Stationery",
+    description: "Printed stationery, notebooks, folders, and diaries.",
+    image: "/images/diaries.png",
     to: "/stationery",
   },
-];
+  {
+    name: "Badges & Lanyards",
+    description: "Branded items for events and identification.",
+    image: "/images/bumper-stickers.png",
+    to: "/labels-stickers",
+  },
+  {
+    name: "Custom Pens",
+    description: "Browse pens and pen sets for custom orders.",
+    image: "/images/metal-pens.png",
+    to: "/pens",
+  },
+] as const;
 
 function ExplorePage() {
+  const { q } = Route.useSearch();
+  const [query, setQuery] = useState(q);
+  const normalizedQuery = q.trim().toLocaleLowerCase();
+  const results = normalizedQuery
+    ? PRODUCTS.filter((product) =>
+        `${product.name} ${product.subCategory} ${product.categorySlug}`
+          .toLocaleLowerCase()
+          .includes(normalizedQuery),
+      )
+    : [];
+
+  const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const search = query.trim();
+    window.location.assign(search ? `/explore?q=${encodeURIComponent(search)}` : "/explore");
+  };
+
   return (
-    <div className="bg-background min-h-screen">
-      {/* Header Banner */}
-      <section className="bg-surface py-12 md:py-16 border-b border-border">
+    <div className="min-h-screen bg-background">
+      <section className="border-b border-border bg-muted/50 py-12 md:py-16">
         <div className="container-page text-center">
-          <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-[0.2em] text-primary mb-3">
-            <Sparkles className="h-3 w-3" /> Complete Collections
-          </span>
-          <h1 className="text-3xl md:text-5xl font-black tracking-tight text-foreground">
-            Explore All Categories
-          </h1>
-          <p className="mt-4 text-muted-foreground max-w-2xl mx-auto text-base">
-            Choose from our premium corporate gift sets, embroidered clothing options, or high-impact custom print services.
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-primary">
+            Suriyan Prints catalogue
           </p>
+          <h1 className="text-3xl font-black tracking-tight md:text-5xl">
+            Browse products
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
+            Explore custom apparel, corporate gifts, drinkware, and business
+            printing. Request a quote for pricing and customisation.
+          </p>
+          <form
+            role="search"
+            onSubmit={submitSearch}
+            className="mx-auto mt-7 flex max-w-xl overflow-hidden rounded-xl border border-border bg-card text-left focus-within:ring-2 focus-within:ring-primary/20"
+          >
+            <label htmlFor="catalog-search" className="sr-only">
+              Search products
+            </label>
+            <input
+              id="catalog-search"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search products..."
+              className="min-w-0 flex-1 bg-transparent px-4 py-3 text-sm outline-none"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center gap-2 bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary/90"
+            >
+              <Search className="h-4 w-4" />
+              <span className="hidden sm:inline">Search</span>
+            </button>
+          </form>
         </div>
       </section>
 
-      {/* Grid Section */}
-      <section className="container-page py-12 md:py-20">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-          {EXPLORE_CATEGORIES.map((cat, i) => (
-            <FadeIn key={cat.name} delay={i * 0.03}>
-              <Link
-                to={cat.to as any}
-                search={cat.search as any}
-                className="group flex flex-col h-full rounded-[1.75rem] overflow-hidden border border-border bg-card shadow-card hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1.5"
-              >
-                <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  {cat.badge && (
-                    <span className="absolute top-4 left-4 bg-primary text-primary-foreground font-black text-[9px] uppercase tracking-wider py-1 px-3 rounded-full shadow-md">
-                      {cat.badge}
-                    </span>
-                  )}
-                </div>
-                <div className="p-6 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="text-lg font-extrabold text-foreground group-hover:text-primary transition-colors duration-200">
-                      {cat.name}
-                    </h3>
-                    <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                      {cat.description}
-                    </p>
-                  </div>
-                  <div className="mt-6 pt-4 border-t border-border/50 flex items-center justify-between text-primary font-bold text-sm">
-                    <span>Explore Products</span>
-                    <span className="h-8 w-8 rounded-full bg-primary/5 group-hover:bg-primary group-hover:text-primary-foreground flex items-center justify-center transition-colors duration-300">
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            </FadeIn>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA Box */}
-      <section className="container-page pb-16 md:pb-24">
-        <div className="rounded-[2.5rem] bg-secondary text-white p-8 md:p-12 relative overflow-hidden shadow-xl">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.08),transparent_60%)]" />
-          <div className="relative flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="max-w-xl text-center md:text-left">
-              <span className="text-amber-400 text-xs font-black uppercase tracking-[0.2em] block mb-2">Tailored Solutions</span>
-              <h2 className="text-2xl md:text-3xl font-black tracking-tight">Need a completely custom package?</h2>
-              <p className="text-white/70 text-sm mt-2 leading-relaxed">
-                Connect with our merchandise consultants to curate unique welcome kits or special merchandise tailored to your brand budget.
+      {normalizedQuery ? (
+        <section className="container-page py-12 md:py-16">
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-bold">Search results</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {results.length} {results.length === 1 ? "product" : "products"} for “{q}”
               </p>
             </div>
-            <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto shrink-0">
-              <Link to="/#quote" className="btn-primary !bg-white !text-primary hover:!bg-white/95 text-center px-6 py-3.5 rounded-xl font-bold text-sm">
-                Get Custom Quote
-              </Link>
+            <Link to="/explore" className="text-sm font-semibold text-primary hover:underline">
+              Clear search
+            </Link>
+          </div>
+          {results.length > 0 ? (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {results.map((product) => (
+                <ProductCard key={product.slug} product={product} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-border bg-card p-8 text-center">
+              <p className="font-semibold">No matching products found.</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Try another search or ask us about a custom requirement.
+              </p>
               <a
-                href={whatsappUrl("Hi Suriyan Prints! I want to consult with a custom merchandise expert.")}
+                href={whatsappUrl(`Hi Suriyan Prints, I'm looking for: ${q}`)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 hover:bg-white/10 px-6 py-3.5 font-bold text-sm text-white"
+                className="mt-5 inline-flex items-center gap-2 font-semibold text-primary hover:underline"
               >
-                <MessageCircle className="h-4 w-4" /> WhatsApp Consultant
+                Ask on WhatsApp <ArrowRight className="h-4 w-4" />
               </a>
             </div>
+          )}
+        </section>
+      ) : (
+        <section className="container-page py-12 md:py-20">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.map((category) => (
+              <Link
+                key={category.name}
+                to={category.to}
+                className="group overflow-hidden rounded-2xl border border-border bg-card shadow-card transition-all hover:-translate-y-1 hover:shadow-card-hover"
+              >
+                <div className="aspect-[16/10] overflow-hidden bg-muted">
+                  <img
+                    src={category.image}
+                    alt={category.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-4 p-5">
+                  <div>
+                    <h2 className="font-bold group-hover:text-primary">{category.name}</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {category.description}
+                    </p>
+                  </div>
+                  <ArrowRight className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" />
+                </div>
+              </Link>
+            ))}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }

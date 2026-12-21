@@ -3,6 +3,7 @@ import { BlogPostTemplate } from "@/components/blog-post-template";
 
 export const Route = createFileRoute("/blog/corporate-uniform-guide")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/blog/corporate-uniform-guide" }],
     meta: [
       { title: "Ultimate Corporate Uniform Guide — Materials & Styles" },
       { name: "description", content: "Learn how to choose corporate uniforms that combine brand representation, durability, and employee comfort. Our complete guide ranks best styles." }
@@ -38,7 +39,7 @@ function BlogPage() {
       h1="Ultimate Corporate Uniform Guide"
       introImage="/images/corporate-t-shirts.webp"
       contentHtml={CONTENT_HTML}
-      canonicalUrl="https://suriyanprints.vercel.app/blog/corporate-uniform-guide"
+      canonicalUrl="https://www.suriyanprints.com/blog/corporate-uniform-guide"
     />
   );
 }

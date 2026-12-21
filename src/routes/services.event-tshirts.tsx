@@ -3,9 +3,10 @@ import { ServicePageTemplate } from "@/components/service-page-template";
 
 export const Route = createFileRoute("/services/event-tshirts")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/services/event-tshirts" }],
     meta: [
       { title: "Custom Event T-Shirt Printing Hyderabad — Fast Bulk Turnaround" },
-      { name: "description", content: "Print event t-shirts in Hyderabad for college fests, corporate events, fests, and promotional campaigns with Suriyan Prints. Fast express delivery in Gachibowli, Kukatpally, and Madhapur." },
+      { name: "description", content: "Custom event t-shirts in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote." },
       { name: "keywords", content: "event t shirts, promotional t shirts, bulk t shirt printing Hyderabad, college fest tshirts" }
     ]
   }),
@@ -38,14 +39,14 @@ function ServicePage() {
   return (
     <ServicePageTemplate
       title="Custom Event T-Shirt Printing Hyderabad — Fast Bulk Turnaround"
-      description="Print event t-shirts in Hyderabad for college fests, corporate events, fests, and promotional campaigns with Suriyan Prints. Fast express delivery in Gachibowli, Kukatpally, and Madhapur."
+      description="Custom event t-shirts in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote."
       h1="Event T-Shirts"
       tagline="Promotion & Expo Merch"
       introImage="/images/banners.png"
       contentHtml={CONTENT_HTML}
       features={FEATURES}
       faqs={FAQs}
-      canonicalUrl="https://suriyanprints.vercel.app/services/event-tshirts"
+      canonicalUrl="https://www.suriyanprints.com/services/event-tshirts"
     />
   );
 }

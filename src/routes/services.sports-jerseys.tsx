@@ -3,9 +3,10 @@ import { ServicePageTemplate } from "@/components/service-page-template";
 
 export const Route = createFileRoute("/services/sports-jerseys")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/services/sports-jerseys" }],
     meta: [
       { title: "Custom Sports Jersey Printing Hyderabad — Teamwear Printing" },
-      { name: "description", content: "Print custom sports jerseys in Hyderabad. Sweat-wicking dryfit fabric, player name and number printing, and high-detail team logos in Kukatpally, Gachibowli, and Secunderabad." },
+      { name: "description", content: "Custom sports jerseys in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote." },
       { name: "keywords", content: "sports jerseys Hyderabad, custom teamwear printing, dryfit jersey printing" }
     ]
   }),
@@ -38,14 +39,14 @@ function ServicePage() {
   return (
     <ServicePageTemplate
       title="Custom Sports Jersey Printing Hyderabad — Teamwear Printing"
-      description="Print custom sports jerseys in Hyderabad. Sweat-wicking dryfit fabric, player name and number printing, and high-detail team logos in Kukatpally, Gachibowli, and Secunderabad."
+      description="Custom sports jerseys in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote."
       h1="Sports Jerseys"
       tagline="Athletic Performance Teamwear"
       introImage="/images/sports-jerseys.png"
       contentHtml={CONTENT_HTML}
       features={FEATURES}
       faqs={FAQs}
-      canonicalUrl="https://suriyanprints.vercel.app/services/sports-jerseys"
+      canonicalUrl="https://www.suriyanprints.com/services/sports-jerseys"
     />
   );
 }

@@ -24,7 +24,7 @@ const PRINT_LINKS = [
 ];
 
 function QrPage() {
-  const [text, setText] = useState("https://suriyanprints.in");
+  const [text, setText] = useState("https://www.suriyanprints.com");
   const [pngUrl, setPngUrl] = useState<string>("");
   const [svg, setSvg] = useState<string>("");
   const canvasRef = useRef<HTMLCanvasElement>(null);

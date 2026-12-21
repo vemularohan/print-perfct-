@@ -3,9 +3,10 @@ import { ServicePageTemplate } from "@/components/service-page-template";
 
 export const Route = createFileRoute("/services/dtf-printing")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/services/dtf-printing" }],
     meta: [
       { title: "High-Quality DTF Printing Services Hyderabad — Custom Tees" },
-      { name: "description", content: "Optimize your corporate presence with premium DTF printing services in Hyderabad. Suriyan Prints delivers high-quality branded uniforms and employee welcome shirts in Madhapur, Hitech City, and Gachibowli." },
+      { name: "description", content: "Custom dtf printing in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote." },
       { name: "keywords", content: "DTF printing Hyderabad, direct to film transfers, activewear printing Hyderabad" }
     ]
   }),
@@ -38,14 +39,14 @@ function ServicePage() {
   return (
     <ServicePageTemplate
       title="High-Quality DTF Printing Services Hyderabad — Custom Tees"
-      description="Optimize your corporate presence with premium DTF printing services in Hyderabad. Suriyan Prints delivers high-quality branded uniforms and employee welcome shirts in Madhapur, Hitech City, and Gachibowli."
+      description="Custom dtf printing in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote."
       h1="DTF Printing"
       tagline="Vibrant Digital Transfers"
       introImage="/images/banners.png"
       contentHtml={CONTENT_HTML}
       features={FEATURES}
       faqs={FAQs}
-      canonicalUrl="https://suriyanprints.vercel.app/services/dtf-printing"
+      canonicalUrl="https://www.suriyanprints.com/services/dtf-printing"
     />
   );
 }

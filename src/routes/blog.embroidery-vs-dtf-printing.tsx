@@ -3,6 +3,7 @@ import { BlogPostTemplate } from "@/components/blog-post-template";
 
 export const Route = createFileRoute("/blog/embroidery-vs-dtf-printing")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/blog/embroidery-vs-dtf-printing" }],
     meta: [
       { title: "Embroidery vs DTF Printing: Which is Best for Your Logo?" },
       { name: "description", content: "Embroidery vs DTF printing comparison. Learn which customization method fits your custom t-shirts, polo shirts, hoodies, and corporate gifts." }
@@ -44,7 +45,7 @@ function BlogPage() {
       h1="Embroidery vs DTF Printing: Which is Best?"
       introImage="/images/polo-t-shirt-printing.webp"
       contentHtml={CONTENT_HTML}
-      canonicalUrl="https://suriyanprints.vercel.app/blog/embroidery-vs-dtf-printing"
+      canonicalUrl="https://www.suriyanprints.com/blog/embroidery-vs-dtf-printing"
     />
   );
 }

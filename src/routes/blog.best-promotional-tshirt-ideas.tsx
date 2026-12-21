@@ -3,6 +3,7 @@ import { BlogPostTemplate } from "@/components/blog-post-template";
 
 export const Route = createFileRoute("/blog/best-promotional-tshirt-ideas")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/blog/best-promotional-tshirt-ideas" }],
     meta: [
       { title: "Best Promotional T-Shirt Ideas for Events & Campaigns" },
       { name: "description", content: "Explore creative promotional t-shirt design ideas, color palettes, and print formats to elevate your next marketing campaign." }
@@ -38,7 +39,7 @@ function BlogPage() {
       h1="Best Promotional T-Shirt Ideas"
       introImage="/images/custom-t-shirt-printing-hyderabad.webp"
       contentHtml={CONTENT_HTML}
-      canonicalUrl="https://suriyanprints.vercel.app/blog/best-promotional-tshirt-ideas"
+      canonicalUrl="https://www.suriyanprints.com/blog/best-promotional-tshirt-ideas"
     />
   );
 }

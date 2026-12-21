@@ -3,9 +3,10 @@ import { ServicePageTemplate } from "@/components/service-page-template";
 
 export const Route = createFileRoute("/services/oversized-tshirts")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/services/oversized-tshirts" }],
     meta: [
       { title: "Custom Oversized T-Shirt Printing Hyderabad — Streetwear Tees" },
-      { name: "description", content: "Print custom oversized t-shirts and streetwear in Hyderabad. Suriyan Prints delivers heavyweight 240gsm cotton tees with drop shoulders and premium graphics in Jubilee Hills, Banjara Hills, and Hitech City." },
+      { name: "description", content: "Custom oversized t-shirts in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote." },
       { name: "keywords", content: "oversized t shirt printing, custom streetwear Hyderabad, bulk drop shoulder tshirts" }
     ]
   }),
@@ -42,14 +43,14 @@ function ServicePage() {
   return (
     <ServicePageTemplate
       title="Custom Oversized T-Shirt Printing Hyderabad — Streetwear Tees"
-      description="Print custom oversized t-shirts and streetwear in Hyderabad. Suriyan Prints delivers heavyweight 240gsm cotton tees with drop shoulders and premium graphics in Jubilee Hills, Banjara Hills, and Hitech City."
+      description="Custom oversized t-shirts in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote."
       h1="Oversized T-Shirts"
       tagline="Drop Shoulder Streetwear"
       introImage="/images/classic-custom-hoodie-beige.png"
       contentHtml={CONTENT_HTML}
       features={FEATURES}
       faqs={FAQs}
-      canonicalUrl="https://suriyanprints.vercel.app/services/oversized-tshirts"
+      canonicalUrl="https://www.suriyanprints.com/services/oversized-tshirts"
     />
   );
 }

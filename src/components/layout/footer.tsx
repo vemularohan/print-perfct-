@@ -1,89 +1,107 @@
 import { Link } from "@tanstack/react-router";
-import { Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
-import logoUrl from "../../../assets/suriyanprintslogo.png";
+import { Mail, MessageCircle, Phone } from "lucide-react";
+import { SITE_CONTACT, whatsappUrl } from "@/data/site";
+import logoUrl from "../../../assets/suriyanprintslogo-optimized.jpg";
 
-
-const COLS = [
+const columns = [
   {
     title: "Products",
     links: [
-      { label: "T-shirts & Polos", to: "/clothing-bags" },
-      { label: "Custom Bottles", to: "/drinkware" },
-      { label: "Custom Caps", to: "/clothing-bags" },
-      { label: "Custom Badges", to: "/labels-stickers" },
+      { label: "T-Shirts & Apparel", to: "/clothing-bags" },
       { label: "Corporate Gifts", to: "/photo-gifts" },
-      { label: "Custom Pens", to: "/pens" },
-      { label: "Custom Stamps", to: "/stamps" },
+      { label: "Drinkware", to: "/drinkware" },
+      { label: "Stationery", to: "/stationery" },
+      { label: "Badges & Lanyards", to: "/labels-stickers" },
+      { label: "Browse All", to: "/explore" },
     ],
   },
   {
-    title: "Services & Tools",
+    title: "Explore",
     links: [
-      { label: "Logo Maker", to: "/logomaker" },
-      { label: "QR Code Generator", to: "/qr-code-generator" },
-      { label: "Design Services", to: "/design-services" },
-      { label: "Bulk Orders", to: "/" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "About Us", to: "/" },
-      { label: "Contact Us", to: "/" },
-      { label: "Privacy Policy", to: "/" },
-      { label: "Terms of Use", to: "/" },
+      { label: "Our Services", to: "/", hash: "services" },
+      { label: "Gallery", to: "/", hash: "gallery" },
+      { label: "About Us", to: "/", hash: "about" },
+      { label: "Get a Quote", to: "/", hash: "quote" },
     ],
   },
 ] as const;
 
 export function Footer() {
   return (
-    <footer className="bg-footer text-footer-foreground mt-16">
-      <div className="container-page py-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+    <footer className="mt-12 bg-secondary text-secondary-foreground">
+      <div className="container-page grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
-          <Link to="/" className="inline-block bg-white p-2 rounded-lg">
-            <img src={logoUrl} alt="SuriyanPrints Logo" className="h-8 w-auto max-w-[150px] object-contain" />
+          <Link to="/" className="inline-block rounded-lg bg-white p-2">
+            <img
+              src={logoUrl}
+              alt="Suriyan Prints"
+              className="h-9 w-auto max-w-[160px] object-contain"
+            />
           </Link>
-          <p className="mt-4 text-sm opacity-80 max-w-xs">
-            Helping small businesses look professional with custom printing, design and merchandise.
+          <p className="mt-4 max-w-xs text-sm leading-6 text-white/75">
+            Custom printing, apparel, and corporate gifts for customers in
+            Hyderabad.
           </p>
-          <div className="mt-4 text-xs space-y-1.5 opacity-80">
-            <p className="flex items-center gap-2">
-              <span>📞</span> <a href="tel:+919676662304" className="hover:underline">+91 9676662304</a>
-            </p>
-            <p className="flex items-center gap-2">
-              <span>💬</span> <a href="https://wa.me/919676662304?text=Hi%20Suriyan%20Prints,%20I'm%20interested%20in%20custom%20printing.%20Please%20share%20more%20details." target="_blank" rel="noopener noreferrer" className="hover:underline">WhatsApp: +91 9676662304</a>
-            </p>
-          </div>
-          <div className="mt-5 flex items-center gap-3">
-            {[Facebook, Instagram, Linkedin, Twitter, Youtube].map((Icon, i) => (
-              <a key={i} href="#" aria-label="Social" className="h-9 w-9 inline-flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors">
-                <Icon className="h-4 w-4" />
-              </a>
-            ))}
-          </div>
         </div>
-        {COLS.map((col) => (
-          <div key={col.title}>
-            <h3 className="text-base font-semibold mb-4">{col.title}</h3>
-            <ul className="space-y-2.5 text-sm opacity-80">
-              {col.links.map((l) => (
-                <li key={l.label}>
-                  <Link to={l.to} className="hover:opacity-100 hover:underline">{l.label}</Link>
+
+        {columns.map((column) => (
+          <div key={column.title}>
+            <h2 className="mb-4 text-sm font-bold">{column.title}</h2>
+            <ul className="space-y-3 text-sm text-white/75">
+              {column.links.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    to={link.to}
+                    hash={"hash" in link ? link.hash : undefined}
+                    className="hover:text-white hover:underline"
+                  >
+                    {link.label}
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
         ))}
+
+        <div>
+          <h2 className="mb-4 text-sm font-bold">Contact</h2>
+          <ul className="space-y-3 text-sm text-white/75">
+            <li>
+              <a
+                href={`tel:${SITE_CONTACT.phoneTel}`}
+                className="inline-flex items-center gap-2 hover:text-white hover:underline"
+              >
+                <Phone className="h-4 w-4" />
+                {SITE_CONTACT.phone}
+              </a>
+            </li>
+            <li>
+              <a
+                href={`mailto:${SITE_CONTACT.email}`}
+                className="inline-flex items-center gap-2 hover:text-white hover:underline"
+              >
+                <Mail className="h-4 w-4" />
+                {SITE_CONTACT.email}
+              </a>
+            </li>
+            <li>
+              <a
+                href={whatsappUrl("Hi Suriyan Prints, I'm interested in custom printing.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 hover:text-white hover:underline"
+              >
+                <MessageCircle className="h-4 w-4" />
+                WhatsApp
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
+
       <div className="border-t border-white/10">
-        <div className="container-page flex flex-col md:flex-row items-center justify-between gap-3 py-5 text-xs opacity-80">
-          <p>© 2026 SuriyanPrints. All rights reserved.</p>
-          <div className="flex items-center gap-2">
-            {["VISA", "MC", "UPI", "PhonePe", "Razorpay"].map((p) => (
-              <span key={p} className="px-2.5 py-1 rounded bg-white/10 font-medium tracking-wide">{p}</span>
-            ))}
-          </div>
+        <div className="container-page py-5 text-xs text-white/65">
+          © {new Date().getFullYear()} Suriyan Prints. All rights reserved.
         </div>
       </div>
     </footer>

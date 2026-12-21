@@ -3,9 +3,10 @@ import { ServicePageTemplate } from "@/components/service-page-template";
 
 export const Route = createFileRoute("/services/company-uniform-tshirts")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/services/company-uniform-tshirts" }],
     meta: [
       { title: "Company Uniform T-Shirt Printing Hyderabad — Staff Wear" },
-      { name: "description", content: "Optimize your corporate presence with durable company uniform t-shirts in Hyderabad. Suriyan Prints delivers high-quality branded uniforms and employee welcome shirts in Madhapur, Hitech City, and Gachibowli." },
+      { name: "description", content: "Custom company uniform t-shirts in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote." },
       { name: "keywords", content: "company t shirt printing, employee t shirts, corporate uniforms Hyderabad" }
     ]
   }),
@@ -38,14 +39,14 @@ function ServicePage() {
   return (
     <ServicePageTemplate
       title="Company Uniform T-Shirt Printing Hyderabad — Staff Wear"
-      description="Optimize your corporate presence with durable company uniform t-shirts in Hyderabad. Suriyan Prints delivers high-quality branded uniforms and employee welcome shirts in Madhapur, Hitech City, and Gachibowli."
+      description="Custom company uniform t-shirts in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote."
       h1="Company Uniform T-Shirts"
       tagline="Professional Staff Wear"
       introImage="/images/dress-shirts.png"
       contentHtml={CONTENT_HTML}
       features={FEATURES}
       faqs={FAQs}
-      canonicalUrl="https://suriyanprints.vercel.app/services/company-uniform-tshirts"
+      canonicalUrl="https://www.suriyanprints.com/services/company-uniform-tshirts"
     />
   );
 }

@@ -1,35 +1,16 @@
+import { whatsappUrl } from "@/data/site";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
-const FloatingWhatsApp = () => {
-  return (
-    <a
-      href="https://wa.me/919676662304"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="fixed bottom-6 right-6 z-50 group"
-      aria-label="Chat on WhatsApp"
-    >
-      <div className="relative">
-        {/* Outer glow ring */}
-        <div className="absolute inset-0 w-16 h-16 rounded-full bg-[#25D366] animate-pulse blur-md opacity-75"></div>
-
-        {/* Main button */}
-        <div className="relative w-16 h-16 rounded-full bg-[#25D366] flex items-center justify-center shadow-2xl hover:shadow-green-500/50 hover:scale-110 transition-all duration-300 animate-float">
-          {/* Icon with glow */}
-          <div className="relative">
-            <WhatsAppIcon className="w-8 h-8 text-white drop-shadow-lg group-hover:rotate-12 transition-transform duration-300" />
-            <div className="absolute inset-0 w-8 h-8 bg-white/40 rounded-full blur-sm animate-pulse"></div>
-          </div>
-        </div>
-      </div>
-
-      {/* Tooltip */}
-      <span className="absolute right-full mr-4 top-1/2 -translate-y-1/2 px-5 py-3 rounded-xl bg-[#25D366] text-white text-sm font-semibold shadow-2xl opacity-0 group-hover:opacity-100 transition-all duration-300 scale-90 group-hover:scale-100 whitespace-nowrap pointer-events-none">
-        Chat with us!
-        <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 rotate-45 w-2 h-2 bg-[#25D366]"></div>
-      </span>
-    </a>
-  );
-};
+const FloatingWhatsApp = () => (
+  <a
+    href={whatsappUrl("Hi Suriyan Prints, I'm interested in custom printing.")}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="fixed bottom-4 right-4 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#128c4a] sm:bottom-6 sm:right-6"
+    aria-label="Chat with Suriyan Prints on WhatsApp"
+  >
+    <WhatsAppIcon className="h-7 w-7" />
+  </a>
+);
 
 export default FloatingWhatsApp;

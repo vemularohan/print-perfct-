@@ -81,7 +81,7 @@ const TermsPage = () => {
             <h2>1. Acceptance of Terms</h2>
           </div>
           <p>
-            By accessing the website at <a href="https://suriyanprints.vercel.app/" className="text-primary hover:underline font-mono">https://suriyanprints.vercel.app/</a>, requesting printing quotations, or ordering custom merchandise from <strong>Suriyan Prints</strong> (operating under <strong>Surya Enterprises</strong>, Hyderabad), you agree to be bound by these commercial Terms and Conditions, our Privacy Policy, and all applicable statutory laws of India.
+            By accessing the website at <a href="https://www.suriyanprints.com/" className="text-primary hover:underline font-mono">https://www.suriyanprints.com/</a>, requesting printing quotations, or ordering custom merchandise from <strong>Suriyan Prints</strong> (operating under <strong>Surya Enterprises</strong>, Hyderabad), you agree to be bound by these commercial Terms and Conditions, our Privacy Policy, and all applicable statutory laws of India.
           </p>
         </section>
 

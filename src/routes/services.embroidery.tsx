@@ -3,9 +3,10 @@ import { ServicePageTemplate } from "@/components/service-page-template";
 
 export const Route = createFileRoute("/services/embroidery")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/services/embroidery" }],
     meta: [
       { title: "Custom Logo Embroidery Services Hyderabad — Branded Apparel" },
-      { name: "description", content: "Optimize your corporate presence with premium logo embroidery services in Hyderabad. Suriyan Prints delivers high-quality branded uniforms and employee welcome shirts in Madhapur, Hitech City, and Gachibowli." },
+      { name: "description", content: "Custom embroidery in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote." },
       { name: "keywords", content: "embroidery services Hyderabad, logo embroidery, polo shirt embroidery Hyderabad" }
     ]
   }),
@@ -38,14 +39,14 @@ function ServicePage() {
   return (
     <ServicePageTemplate
       title="Custom Logo Embroidery Services Hyderabad — Branded Apparel"
-      description="Optimize your corporate presence with premium logo embroidery services in Hyderabad. Suriyan Prints delivers high-quality branded uniforms and employee welcome shirts in Madhapur, Hitech City, and Gachibowli."
+      description="Custom embroidery in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote."
       h1="Embroidery"
       tagline="Premium Logo Stitching"
       introImage="/images/polo-t-shirt-printing.webp"
       contentHtml={CONTENT_HTML}
       features={FEATURES}
       faqs={FAQs}
-      canonicalUrl="https://suriyanprints.vercel.app/services/embroidery"
+      canonicalUrl="https://www.suriyanprints.com/services/embroidery"
     />
   );
 }

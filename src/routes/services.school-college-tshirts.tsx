@@ -3,9 +3,10 @@ import { ServicePageTemplate } from "@/components/service-page-template";
 
 export const Route = createFileRoute("/services/school-college-tshirts")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/services/school-college-tshirts" }],
     meta: [
       { title: "School & College T-Shirt Printing Hyderabad — Student Tees" },
-      { name: "description", content: "Custom school and college t-shirt printing in Hyderabad. Suriyan Prints delivers high-quality graduation hoodies, club wear, and fest merchandise to student groups in Kukatpally, Gachibowli, and Miyapur." },
+      { name: "description", content: "Custom school college t-shirts in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote." },
       { name: "keywords", content: "school t shirts, college t shirts, graduation hoodies Hyderabad, student group clothing" }
     ]
   }),
@@ -38,14 +39,14 @@ function ServicePage() {
   return (
     <ServicePageTemplate
       title="School & College T-Shirt Printing Hyderabad — Student Tees"
-      description="Custom school and college t-shirt printing in Hyderabad. Suriyan Prints delivers high-quality graduation hoodies, club wear, and fest merchandise to student groups in Kukatpally, Gachibowli, and Miyapur."
+      description="Custom school college t-shirts in Hyderabad from Suriyan Prints. Share your quantity and customisation requirements to request a quote."
       h1="School & College T-Shirts"
       tagline="Campus & Fest Wear"
       introImage="/images/backpacks.png"
       contentHtml={CONTENT_HTML}
       features={FEATURES}
       faqs={FAQs}
-      canonicalUrl="https://suriyanprints.vercel.app/services/school-college-tshirts"
+      canonicalUrl="https://www.suriyanprints.com/services/school-college-tshirts"
     />
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
@@ -47,6 +47,20 @@ const Gallery = () => {
 
   const filtered = activeCategory === "All" ? images : images.filter((img) => img.category.includes(activeCategory));
 
+  useEffect(() => {
+    if (lightbox === null) return;
+    const previousOverflow = document.body.style.overflow;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setLightbox(null);
+    };
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [lightbox]);
+
   return (
     <section id="gallery" className="py-20 bg-card">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -71,7 +85,9 @@ const Gallery = () => {
           {categories.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setActiveCategory(cat)}
+              aria-pressed={activeCategory === cat}
               className={`px-5 py-2 rounded-full text-sm font-medium transition-all-smooth ${activeCategory === cat
                 ? "gradient-primary animate-gradient text-primary-foreground shadow-card hover:scale-110 hover-glow"
                 : "bg-background text-muted-foreground hover:text-foreground border border-border hover:scale-105 hover:border-primary/40"
@@ -92,20 +108,25 @@ const Gallery = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.4, delay: i * 0.05 }}
-                className="group relative rounded-xl overflow-hidden aspect-square shadow-card cursor-pointer hover-tilt"
-                onClick={() => setLightbox(images.indexOf(img))}
+                className="group relative rounded-xl overflow-hidden aspect-square shadow-card hover-tilt"
               >
-                <img
-                  src={img.src}
-                  alt={img.alt}
-                  className="w-full h-full object-cover group-hover:scale-125 transition-transform duration-700"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/50 to-transparent opacity-0 group-hover:opacity-100 transition-all-smooth flex items-center justify-center">
-                  <span className="text-secondary-foreground font-semibold font-heading text-lg scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all-smooth text-shadow-glow">
+                <button
+                  type="button"
+                  onClick={() => setLightbox(images.indexOf(img))}
+                  aria-label={`View larger image: ${img.label}`}
+                  className="relative h-full w-full text-left"
+                >
+                  <img
+                    src={img.src}
+                    alt={img.alt}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-secondary/90 to-transparent px-4 pb-4 pt-10 text-left font-semibold text-secondary-foreground sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
                     {img.label}
                   </span>
-                </div>
+                </button>
               </motion.div>
             ))}
           </AnimatePresence>
@@ -121,6 +142,9 @@ const Gallery = () => {
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[100] bg-secondary/90 backdrop-blur-sm flex items-center justify-center p-4"
             onClick={() => setLightbox(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Portfolio image preview"
           >
             <button
               className="absolute top-6 right-6 w-12 h-12 rounded-full glass-dark flex items-center justify-center text-primary-foreground hover:bg-primary-foreground/30 transition-all-smooth hover:scale-110 hover:rotate-90 hover-glow"
@@ -137,6 +161,7 @@ const Gallery = () => {
               alt={images[lightbox].alt}
               className="max-w-full max-h-[85vh] rounded-xl object-contain shadow-elevated"
               onClick={(e) => e.stopPropagation()}
+              decoding="async"
             />
           </motion.div>
         )}
