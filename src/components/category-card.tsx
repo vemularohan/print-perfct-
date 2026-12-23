@@ -1,7 +1,7 @@
-import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { GradientPlaceholder } from "@/components/ui/gradient-placeholder";
 import { cn } from "@/lib/utils";
+import { getResponsiveImageProps } from "@/lib/images";
 
 type Props = {
   name: string;
@@ -29,11 +29,13 @@ export function CategoryCard({ name, to, image, blurb, badge, search, size = "de
   const slug = to.replace(/^\//, "");
   const imgUrl = image ?? CATEGORY_IMAGES[slug];
   const isCompact = size === "compact";
+  const href = search
+    ? `${to}?${new URLSearchParams(search).toString()}`
+    : to;
 
   return (
-    <Link
-      to={to}
-      search={search as any}
+    <a
+      href={href}
       className={cn(
         "group flex flex-col rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 bg-card border border-border/60",
         isCompact ? "rounded-xl hover:-translate-y-0.5" : "",
@@ -42,10 +44,12 @@ export function CategoryCard({ name, to, image, blurb, badge, search, size = "de
       {imgUrl ? (
         <div className={cn("relative bg-muted overflow-hidden w-full", isCompact ? "aspect-[4/5]" : "aspect-[5/4]")}>
           <img
-            src={imgUrl}
+            {...getResponsiveImageProps(imgUrl)}
             alt={name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             loading="lazy"
+            decoding="async"
+            sizes="(max-width: 640px) 50vw, 33vw"
           />
           {badge ? (
             <span className="absolute top-3 left-3 inline-flex items-center rounded-full bg-primary text-primary-foreground px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide shadow-md">
@@ -54,7 +58,7 @@ export function CategoryCard({ name, to, image, blurb, badge, search, size = "de
           ) : null}
         </div>
       ) : (
-        <GradientPlaceholder name={name} ratio={isCompact ? "4-5" : "5-4"} label="" />
+        <GradientPlaceholder name={name} ratio={isCompact ? "4-5" : "card"} label="" />
       )}
       <div className="flex flex-1 flex-col p-5 text-left justify-between gap-3">
         <div>
@@ -69,6 +73,6 @@ export function CategoryCard({ name, to, image, blurb, badge, search, size = "de
           Shop Now <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform duration-300" />
         </span>
       </div>
-    </Link>
+    </a>
   );
 }

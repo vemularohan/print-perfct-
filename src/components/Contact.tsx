@@ -3,12 +3,13 @@ import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { SITE_CONFIG } from "@/data/siteConfig";
 
 const contactInfo = [
-  { icon: Phone, label: "Phone", value: "+91 96766 62304", href: "tel:+919676662304" },
-  { icon: Mail, label: "Email", value: "suryaenterprises244@gmail.com", href: "mailto:suryaenterprises244@gmail.com" },
-  { icon: MapPin, label: "Address", value: "Ayodhya Nagar, Quthbullapur, Hyderabad, Telangana 500055, India" },
-  { icon: Clock, label: "Business Hours", value: "Everyday: 8:00 AM – 12:00 PM" },
+  { icon: Phone, label: "Phone", value: SITE_CONFIG.phone, href: `tel:${SITE_CONFIG.phoneTel}` },
+  { icon: Mail, label: "Email", value: SITE_CONFIG.email, href: `mailto:${SITE_CONFIG.email}` },
+  { icon: MapPin, label: "Address", value: SITE_CONFIG.address },
+  { icon: Clock, label: "Business Hours", value: SITE_CONFIG.businessHours },
 ];
 
 const Contact = () => {
@@ -72,7 +73,7 @@ const Contact = () => {
             className="text-center mb-8"
           >
             <a
-              href="https://wa.me/919676662304"
+              href={`https://wa.me/${SITE_CONFIG.whatsapp}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-block group"
@@ -105,14 +106,14 @@ const Contact = () => {
             className="rounded-xl overflow-hidden border border-border shadow-card"
           >
             <iframe
-              src="https://maps.google.com/maps?q=GF54%2B28+Hyderabad,+Telangana&t=&z=15&ie=UTF8&iwloc=&output=embed"
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(SITE_CONFIG.address)}&z=15&output=embed`}
               width="100%"
               height="300"
               style={{ border: 0 }}
               allowFullScreen
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              title="Suriyan Prints - Ayodhya Nagar, Quthbullapur, Hyderabad"
+              title={`${SITE_CONFIG.brandName} - ${SITE_CONFIG.address}`}
             />
           </motion.div>
         </div>

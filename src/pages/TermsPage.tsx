@@ -21,6 +21,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import { Button } from "@/components/ui/button";
+import { SITE_CONFIG } from "@/data/siteConfig";
 
 const TermsPage = () => {
   useEffect(() => {
@@ -176,7 +177,7 @@ const TermsPage = () => {
             <div><strong>Suriyan Prints (Surya Enterprises)</strong></div>
             <div className="flex items-center gap-2">
               <MapPin className="w-3.5 h-3.5 text-primary" />
-              Ayodhya Nagar, Quthbullapur, Hyderabad, Telangana 500055, India
+              {SITE_CONFIG.address}
             </div>
             <div className="flex items-center gap-2">
               <Mail className="w-3.5 h-3.5 text-primary" />

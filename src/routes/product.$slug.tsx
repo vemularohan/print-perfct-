@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/product-card";
 import { CATEGORIES } from "@/data/categories";
 import { addCartLine, supportsEmbroidery } from "@/lib/cart";
 import { whatsappUrl } from "@/data/site";
+import { getResponsiveImageProps } from "@/lib/images";
 
 export const Route = createFileRoute("/product/$slug")({
   loader: ({ params }) => {
@@ -13,8 +14,13 @@ export const Route = createFileRoute("/product/$slug")({
     if (!product) throw notFound();
     return { product };
   },
-  head: ({ data }) => {
-    const product = (data as { product: Product }).product;
+  head: ({ loaderData }) => {
+    const product = loaderData?.product;
+    if (!product) {
+      return {
+        meta: [{ title: "Product | Suriyan Prints" }],
+      };
+    }
     const canonical = `https://www.suriyanprints.com/product/${product.slug}`;
     return {
       links: [{ rel: "canonical", href: canonical }],
@@ -30,7 +36,7 @@ export const Route = createFileRoute("/product/$slug")({
           content: `Ask Suriyan Prints about customisation options for ${product.name} and request a quote.`,
         },
         { property: "og:url", content: canonical },
-        { property: "og:image", content: `https://www.suriyanprints.com/images/${product.slug}.png` },
+        { property: "og:image", content: `https://www.suriyanprints.com${getResponsiveImageProps(`/images/${product.slug}.png`).src}` },
       ],
     };
   },
@@ -98,11 +104,12 @@ function ProductDetail() {
       <div className="container-page grid gap-10 py-10 lg:grid-cols-2 lg:gap-16">
         <div className="overflow-hidden rounded-2xl border border-border bg-muted">
           <img
-            src={`/images/${product.slug}.png`}
+            {...getResponsiveImageProps(`/images/${product.slug}.png`)}
             alt={product.name}
             className="aspect-square w-full object-cover"
             loading="eager"
             decoding="async"
+            sizes="(max-width: 1024px) 100vw, 50vw"
           />
         </div>
 
@@ -139,7 +146,7 @@ function ProductDetail() {
                   value={quantity}
                   onChange={(event) => {
                     const value = Number(event.target.value);
-                    if (Number.isInteger(value) && value >= 1) setQuantity(value);
+                    if (Number.isSafeInteger(value) && value >= 1) setQuantity(value);
                   }}
                   className="w-16 border-x border-input bg-transparent py-2 text-center"
                   aria-label="Quantity"

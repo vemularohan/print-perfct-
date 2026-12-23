@@ -1,73 +1,32 @@
-# Welcome to your Lovable project
+# Suriyan Prints
 
-## Project info
+The site is a client-rendered Vite 8, React 18, and TypeScript application. TanStack Router defines the active routes in `src/routes`; product and category content is held in `src/data`. Vercel serves the static build from `dist` and rewrites page routes to `index.html`.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+There is no application backend or online checkout. The quote list is stored in browser local storage, and enquiry forms prepare messages for the customer to review and send through WhatsApp.
 
-## How can I edit this code?
+## Catalog and pricing
 
-There are several ways of editing your application.
+`src/data/catalog.ts` is the source of truth for the eight product categories, 52 priced products, and 10 quote-only offerings. Listed prices apply to the stated package quantity; order quantities must use that package increment. Quote-only products have no displayed price until Suriyan Prints confirms the enquiry.
 
-**Use Lovable**
+The design brief tool collects requirements; it does not generate production artwork. Product artwork selections store only a filename in the quote list, so customers must share the actual file separately in WhatsApp.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Development
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Available checks:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```sh
+npm run build
+npm run preview
+npm run lint
+npm test
+npm run typecheck
+```
 
-**Use GitHub Codespaces**
+## Product images
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Original catalogue images remain in `public/images`. The site uses responsive JPEG derivatives in `public/images/optimized` at 480px and at each source's width up to 1200px, selected by `src/lib/images.ts`. When replacing a source image, regenerate both matching derivatives and keep their filenames and intrinsic-width entry aligned with that helper.

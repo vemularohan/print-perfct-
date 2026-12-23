@@ -79,13 +79,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Suriyan Prints | Custom Printing & Corporate Gifts" },
-      { name: "description", content: "Custom T-shirt printing, apparel, corporate gifts, and promotional merchandise in Hyderabad." },
       { name: "author", content: "Suriyan Prints" },
-      { property: "og:title", content: "Suriyan Prints | Custom Printing & Corporate Gifts" },
-      { property: "og:description", content: "Custom printing, apparel, and corporate gifts in Hyderabad. Request a quote for your requirements." },
-      { property: "og:type", content: "website" },
-      { name: "og:site_name", content: "Suriyan Prints" },
+      { property: "og:site_name", content: "Suriyan Prints" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
@@ -101,6 +96,12 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <HeadContent />
       <div className="min-h-screen flex flex-col bg-background">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+        >
+          Skip to main content
+        </a>
         <Header />
         <CookieBanner />
         <main id="main" className="flex-1">

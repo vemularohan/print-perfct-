@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
   darkMode: ["class"],
@@ -18,6 +19,26 @@ export default {
     },
     extend: {
       colors: {
+        brand: {
+          primary: {
+            DEFAULT: "rgb(var(--brand-primary-rgb) / <alpha-value>)",
+            hover: "var(--brand-primary-hover)",
+            foreground: "var(--brand-primary-foreground)",
+          },
+          secondary: {
+            DEFAULT: "var(--brand-secondary)",
+            foreground: "rgb(var(--brand-secondary-foreground-rgb) / <alpha-value>)",
+          },
+          accent: {
+            DEFAULT: "var(--brand-accent)",
+            foreground: "var(--brand-accent-foreground)",
+          },
+          tint: "var(--brand-tint)",
+          border: "var(--brand-border)",
+          text: "var(--brand-text)",
+          muted: "var(--brand-muted)",
+          "product-image": "var(--product-image-background)",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -111,5 +132,5 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
 } satisfies Config;

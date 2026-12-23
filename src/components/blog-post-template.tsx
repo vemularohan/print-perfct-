@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { getResponsiveImageProps } from "@/lib/images";
 import { ArrowLeft, CalendarDays, MessageCircle } from "lucide-react";
 import { whatsappUrl } from "@/data/site";
 
@@ -57,7 +58,7 @@ export function BlogPostTemplate({
           <nav className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
             <Link to="/" className="hover:text-primary">Home</Link>
             <span>/</span>
-            <Link to="/explore" className="hover:text-primary">Blog</Link>
+            <a href="/products" className="hover:text-primary">Products</a>
             <span>/</span>
             <span className="text-foreground truncate">{h1}</span>
           </nav>
@@ -78,7 +79,14 @@ export function BlogPostTemplate({
 
       <section className="container-page py-12 md:py-16 max-w-3xl">
         <div className="rounded-3xl overflow-hidden aspect-video bg-muted border border-border/80 shadow-md mb-8">
-          <img src={introImage} alt={h1} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+          <img
+            {...getResponsiveImageProps(introImage)}
+            alt={h1}
+            className="w-full h-full object-cover"
+            loading="lazy"
+            decoding="async"
+            sizes="(max-width: 1024px) 100vw, 50vw"
+          />
         </div>
 
         <article className="prose prose-slate max-w-none space-y-6 text-foreground text-sm leading-7">

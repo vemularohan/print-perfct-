@@ -1,8 +1,10 @@
+import { SITE_CONFIG } from "@/data/siteConfig";
+
 export const SITE_CONTACT = {
-  phone: "+91 9676662304",
-  phoneTel: "+919676662304",
-  whatsapp: "919676662304",
-  email: "info@suriyanprints.in",
+  phone: SITE_CONFIG.phone,
+  phoneTel: SITE_CONFIG.phoneTel,
+  whatsapp: SITE_CONFIG.whatsapp,
+  email: SITE_CONFIG.email,
 } as const;
 
 export function whatsappUrl(message: string) {

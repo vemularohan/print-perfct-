@@ -6,8 +6,9 @@ const cat = CATEGORIES.find((c) => c.slug === "labels-stickers")!;
 
 export const Route = createFileRoute("/labels-stickers")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/labels-stickers" }],
     meta: [
-      { title: `${cat.name} — SuriyanPrints` },
+      { title: `${cat.name} | Suriyan Prints` },
       { name: "description", content: cat.blurb },
       { property: "og:title", content: `${cat.name} — SuriyanPrints` },
       { property: "og:description", content: cat.blurb },

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, MessageCircle, Phone } from "lucide-react";
 import { SITE_CONTACT, buildQuoteMessage, whatsappUrl } from "@/data/site";
+import { getResponsiveImageProps } from "@/lib/images";
 
 type FAQ = { q: string; a: string };
 
@@ -104,11 +105,12 @@ export function ServicePageTemplate({ title, h1, tagline, introImage, canonicalU
           </div>
           <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-card">
             <img
-              src={introImage}
+              {...getResponsiveImageProps(introImage)}
               alt={h1}
               className="aspect-[4/3] w-full object-cover"
               loading="lazy"
               decoding="async"
+              sizes="(max-width: 1024px) 100vw, 50vw"
             />
           </div>
         </div>
@@ -240,9 +242,9 @@ export function ServicePageTemplate({ title, h1, tagline, introImage, canonicalU
           </form>
         </div>
         <div className="mt-8 text-center">
-          <Link to="/explore" className="text-sm font-semibold text-primary hover:underline">
+          <a href="/products" className="text-sm font-semibold text-primary hover:underline">
             Browse all products
-          </Link>
+          </a>
         </div>
       </section>
     </div>

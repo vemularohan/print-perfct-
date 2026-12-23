@@ -36,6 +36,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import { Button } from "@/components/ui/button";
+import { SITE_CONFIG } from "@/data/siteConfig";
 
 interface PolicySection {
   id: string;
@@ -1222,7 +1223,7 @@ const PrivacyPolicyPage = () => {
                       <MapPin className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <strong className="text-foreground block mb-0.5">Physical Facility & Address:</strong>
-                        Ayodhya Nagar, Quthbullapur, Hyderabad, Telangana 500055, India
+                        {SITE_CONFIG.address}
                       </div>
                     </div>
 

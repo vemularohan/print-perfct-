@@ -1,581 +1,575 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
   CheckCircle2,
+  Clock3,
   Mail,
+  MapPin,
   MessageCircle,
-  Package,
+  PackageCheck,
+  Palette,
   Phone,
-  Shirt,
+  Printer,
   Sparkles,
 } from "lucide-react";
 import { ProductCard } from "@/components/product-card";
-import { SITE_CONTACT, buildQuoteMessage, whatsappUrl } from "@/data/site";
-import { PRODUCTS } from "@/data/products";
+import { ProductImage } from "@/components/product-image";
+import { QuoteRequestForm } from "@/components/quote-request-form";
+import { SlidingProductShelf } from "@/components/sliding-product-shelf";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  CATALOG_CATEGORIES,
+  getCatalogProduct,
+} from "@/data/catalog";
+import { whatsappUrl } from "@/data/site";
+import {
+  CLIENTS,
+  CLIENT_SECTORS,
+  CORE_BENEFITS,
+  EVENTS,
+  GALLERY_ITEMS,
+  SITE_CONFIG,
+  TESTIMONIALS,
+  type GalleryCategory,
+} from "@/data/siteConfig";
+import { getResponsiveImageProps } from "@/lib/images";
 
-const Gallery = lazy(() => import("@/components/Gallery"));
+const featuredCollections = [
+  {
+    title: "Most Popular Products",
+    slugs: [
+      "standard-visiting-cards",
+      "custom-tshirts",
+      "custom-polo-tshirts",
+      "ceramic-coffee-mugs",
+      "custom-water-bottles",
+      "branded-laptop-backpacks",
+      "self-inking-stamps",
+      "custom-branded-diaries",
+    ],
+  },
+  {
+    title: "Visiting Cards & Office Stationery",
+    slugs: [
+      "standard-visiting-cards",
+      "rounded-corner-visiting-cards",
+      "spot-uv-visiting-cards",
+      "premium-matte-visiting-cards",
+      "nfc-smart-visiting-cards",
+      "letterheads",
+      "envelopes",
+      "personalised-notebooks",
+      "custom-branded-diaries",
+    ],
+  },
+  {
+    title: "Clothing, Caps & Bags",
+    slugs: [
+      "custom-tshirts",
+      "custom-polo-tshirts",
+      "custom-embroidered-dress-shirts",
+      "custom-caps",
+      "custom-tote-bags",
+      "branded-laptop-backpacks",
+      "sublimation-sports-jerseys",
+      "hoodies-sweatshirts",
+    ],
+  },
+  {
+    title: "Labels, Stickers, Signs & Banners",
+    slugs: [
+      "die-cut-stickers",
+      "custom-sheet-labels",
+      "custom-bumper-stickers",
+      "waterproof-bottle-labels",
+      "product-roll-labels",
+      "custom-posters",
+      "flyers",
+      "vinyl-banners",
+      "custom-window-decals",
+      "retractable-roll-up-banners",
+    ],
+  },
+  {
+    title: "Corporate Gifts, Pens & Drinkware",
+    slugs: [
+      "corporate-onboarding-gift-combos",
+      "custom-ball-pens",
+      "metal-pens",
+      "premium-pen-gift-sets",
+      "single-fold-umbrellas",
+      "ceramic-coffee-mugs",
+      "personalised-photo-mugs",
+      "custom-water-bottles",
+      "custom-stainless-tumblers",
+    ],
+  },
+] as const;
+
+type GalleryFilter = "All" | GalleryCategory;
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    links: [
-      { rel: "canonical", href: "https://www.suriyanprints.com/" },
-      {
-        rel: "preload",
-        as: "image",
-        href: "/images/event-tshirt-project.jpg",
-      },
-    ],
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/" }],
     meta: [
-      { title: "Custom T-Shirt Printing in Hyderabad | Suriyan Prints" },
+      { title: "Custom Printing & Corporate Gifts in Hyderabad | Suriyan Prints" },
       {
         name: "description",
         content:
-          "Custom T-shirt printing, apparel, corporate gifts, and promotional merchandise in Hyderabad. Share your quantity and design requirements for a quote.",
+          "Shop custom visiting cards, apparel, stationery, drinkware, corporate gifts, signage, labels, and stamps from Suriyan Prints. Hyderabad delivery and Pan-India shipping.",
       },
-      {
-        property: "og:title",
-        content: "Custom T-Shirt Printing in Hyderabad | Suriyan Prints",
-      },
+      { property: "og:title", content: "Custom Printing & Corporate Gifts | Suriyan Prints" },
       {
         property: "og:description",
-        content:
-          "Custom apparel, merchandise, and print solutions in Hyderabad. Tell us what you need and request a quote.",
+        content: "Shop branded products and custom printing for businesses, teams, and events.",
       },
       { property: "og:url", content: "https://www.suriyanprints.com/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      {
+        property: "og:image",
+        content: `https://www.suriyanprints.com${getResponsiveImageProps("/images/event-tshirt-project.jpg").src}`,
+      },
+      {
+        name: "twitter:image",
+        content: `https://www.suriyanprints.com${getResponsiveImageProps("/images/event-tshirt-project.jpg").src}`,
+      },
     ],
   }),
   component: HomePage,
 });
 
-const categories = [
-  {
-    name: "Custom T-Shirts",
-    description: "Printed apparel for teams, events, and businesses.",
-    image: "/images/custom-tshirts.png",
-    to: "/clothing-bags",
-  },
-  {
-    name: "Corporate Gifts",
-    description: "Branded gifts and merchandise for teams and clients.",
-    image: "/images/photo-gifts.png",
-    to: "/photo-gifts",
-  },
-  {
-    name: "Custom Drinkware",
-    description: "Bottles, mugs, and other custom drinkware.",
-    image: "/images/water-bottles.png",
-    to: "/drinkware",
-  },
-  {
-    name: "Business Stationery",
-    description: "Printed stationery for everyday business use.",
-    image: "/images/diaries.png",
-    to: "/stationery",
-  },
-  {
-    name: "Caps & Bags",
-    description: "Customisable caps, bags, and apparel accessories.",
-    image: "/images/custom-caps.png",
-    to: "/clothing-bags",
-  },
-  {
-    name: "Badges & Lanyards",
-    description: "Branded items for events and identification.",
-    image: "/images/bumper-stickers.png",
-    to: "/labels-stickers",
-  },
-] as const;
+function ProductRail({
+  title,
+  slugs,
+}: {
+  title: string;
+  slugs: readonly string[];
+}) {
+  const products = slugs
+    .map((slug) => getCatalogProduct(slug))
+    .filter((product) => product !== undefined);
 
-const featuredSlugs = [
-  "custom-tshirts",
-  "polo-tshirts",
-  "sports-jerseys",
-  "water-bottles",
-];
-const featuredProducts = featuredSlugs
-  .map((slug) => PRODUCTS.find((product) => product.slug === slug))
-  .filter((product) => product !== undefined);
-
-const quoteProducts = [
-  "Custom T-Shirts",
-  "Polo T-Shirts",
-  "Sports Jerseys",
-  "Corporate Gifts",
-  "Custom Drinkware",
-  "Business Stationery",
-  "Other",
-];
-
-type QuoteData = {
-  name: string;
-  phone: string;
-  email: string;
-  product: string;
-  quantity: string;
-  customisation: string;
-  message: string;
-};
-
-const initialQuote: QuoteData = {
-  name: "",
-  phone: "",
-  email: "",
-  product: "Custom T-Shirts",
-  quantity: "",
-  customisation: "",
-  message: "",
-};
+  return (
+    <section className="py-9 md:py-12" aria-label={title}>
+      <div className="container-page">
+        <div className="mb-5 flex items-end justify-between gap-4">
+          <h2 className="text-2xl font-black tracking-tight sm:text-3xl">{title}</h2>
+          <a
+            href="/products"
+            className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
+          >
+            View all <ArrowRight className="h-4 w-4" />
+          </a>
+        </div>
+        <SlidingProductShelf
+          items={products}
+          getKey={(product) => product.slug}
+          itemClassName="w-[220px] sm:w-[248px] lg:w-[264px]"
+          label={title}
+          renderItem={(product, _index, isClone) => (
+            <ProductCard product={product} isClone={isClone} />
+          )}
+        />
+      </div>
+    </section>
+  );
+}
 
 function HomePage() {
-  const [quoteData, setQuoteData] = useState(initialQuote);
-  const [whatsappMessage, setWhatsappMessage] = useState("");
-
-  const updateQuote = (field: keyof QuoteData, value: string) => {
-    setQuoteData((current) => ({ ...current, [field]: value }));
-    setWhatsappMessage("");
-  };
-
-  const submitQuote = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setWhatsappMessage(buildQuoteMessage(quoteData));
+  const [selectedSector, setSelectedSector] =
+    useState<(typeof CLIENT_SECTORS)[number]>("Corporate");
+  const [galleryFilter, setGalleryFilter] = useState<GalleryFilter>("All");
+  const visitingCards = getCatalogProduct("standard-visiting-cards");
+  const tShirt = getCatalogProduct("custom-tshirts");
+  const polo = getCatalogProduct("custom-polo-tshirts");
+  const mug = getCatalogProduct("ceramic-coffee-mugs");
+  const gallery =
+    galleryFilter === "All"
+      ? GALLERY_ITEMS
+      : GALLERY_ITEMS.filter((item) => item.category === galleryFilter);
+  const localBusinessStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: SITE_CONFIG.brandName,
+    legalName: SITE_CONFIG.legalName,
+    url: "https://www.suriyanprints.com/",
+    description: SITE_CONFIG.description,
+    telephone: SITE_CONFIG.phone,
+    email: SITE_CONFIG.email,
+    taxID: SITE_CONFIG.gstin,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "5-24-542, Chandragiri Nagar, Gajularamaram",
+      addressLocality: "Hyderabad",
+      addressRegion: "Telangana",
+      postalCode: "500037",
+      addressCountry: "IN",
+    },
+    areaServed: ["Hyderabad, Telangana", "India"],
+    openingHours: "Mo-Su 08:00-12:00",
   };
 
   return (
-    <div className="bg-background">
-      <section
-        id="home"
-        className="relative isolate overflow-hidden bg-secondary text-white"
-      >
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_80%_20%,rgba(255,255,255,0.12),transparent_40%)]" />
-        <div className="container-page grid min-h-[560px] items-center gap-10 py-12 md:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
-          <div className="order-2 max-w-2xl lg:order-1">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold">
-              <Sparkles className="h-4 w-4 text-amber-300" />
-              Custom printing and corporate gifts in Hyderabad
+    <>
+      <script type="application/ld+json">
+        {JSON.stringify(localBusinessStructuredData)}
+      </script>
+      <div>
+        <section className="container-page grid gap-4 py-6 md:grid-cols-2 md:py-8">
+          <article className="flex flex-col justify-center rounded-2xl bg-brand-tint p-6 ring-1 ring-brand-primary/30 sm:p-8 lg:p-10">
+            <p className="inline-flex w-fit items-center gap-2 rounded-full bg-brand-primary px-3 py-1.5 text-xs font-bold text-brand-primary-foreground">
+              <Sparkles className="h-4 w-4" />
+              Custom apparel & workwear
             </p>
-            <h1 className="text-4xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl md:text-6xl">
-              Put your brand on the things people use.
+            <h1 className="mt-5 max-w-xl text-3xl font-black leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+              Apparel made for your team, brand, or event.
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-white/80 md:text-lg">
-              Explore custom apparel, corporate gifts, and printed merchandise.
-              Share your artwork, quantity, and requirements to get a quote.
+            <p className="mt-3 max-w-xl leading-6 text-muted-foreground">
+              Shop T-shirts and polos, or enquire about uniforms, jerseys, and
+              other custom apparel.
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <a
-                href="#products"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                Explore Products <ArrowRight className="h-4 w-4" />
+            <p className="mt-5 text-lg font-extrabold">
+              Starting at {tShirt?.price ? `₹${tShirt.price.amount}` : "custom quote"}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <a className="inline-flex min-h-11 items-center rounded-lg bg-brand-primary px-4 py-2.5 font-bold text-brand-primary-foreground hover:bg-brand-primary-hover" href="/products/custom-tshirts">
+                Shop T-Shirts
               </a>
-              <a
-                href="#quote"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/30 bg-white/10 px-6 py-3 font-bold text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                Get a Quote
+              <a className="inline-flex min-h-11 items-center rounded-lg border border-brand-primary px-4 py-2.5 font-bold text-foreground hover:bg-brand-primary/20" href="/products/custom-polo-tshirts">
+                Shop Polos{polo?.price ? ` · ₹${polo.price.amount}` : ""}
+              </a>
+              <a className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2.5 font-bold text-primary hover:underline" href={SITE_CONFIG.designToolPath}>
+                <Palette className="h-4 w-4" /> Open design tool
               </a>
             </div>
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/80">
-              <span className="inline-flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-amber-300" />
-                Customisation options
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <Package className="h-4 w-4 text-amber-300" />
-                Individual and bulk enquiries
-              </span>
+          </article>
+
+          <article className="flex flex-col justify-center rounded-2xl bg-[#F7F7F7] p-6 ring-1 ring-brand-border sm:p-8 lg:p-10">
+            <p className="inline-flex w-fit rounded-full bg-brand-accent px-3 py-1.5 text-xs font-bold text-brand-accent-foreground">
+              Cards, gifts & drinkware
+            </p>
+            <h2 className="mt-5 text-3xl font-black leading-tight tracking-tight sm:text-4xl">
+              Make every detail feel like your brand.
+            </h2>
+            <p className="mt-3 max-w-xl leading-6 text-muted-foreground">
+              Order visiting cards, corporate gifts, drinkware, and more with
+              custom printing.
+            </p>
+            <p className="mt-5 text-lg font-extrabold">
+              100 cards from ₹{visitingCards?.price?.amount ?? "—"} · Mugs from
+              {" "}₹{mug?.price?.amount ?? "—"}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <a className="inline-flex min-h-11 items-center rounded-lg bg-brand-primary px-4 py-2.5 font-bold text-brand-primary-foreground hover:bg-brand-primary-hover" href="/category/visiting-cards">
+                Shop Visiting Cards
+              </a>
+              <a className="inline-flex min-h-11 items-center rounded-lg border border-brand-primary px-4 py-2.5 font-bold text-foreground hover:bg-brand-primary/20" href="/category/corporate-gifts-pens">
+                Shop Corporate Gifts
+              </a>
+            </div>
+          </article>
+        </section>
+
+        <section className="border-y border-brand-border bg-white py-7" aria-labelledby="categories-title">
+          <div className="container-page">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 id="categories-title" className="text-xl font-black sm:text-2xl">
+                Explore all categories
+              </h2>
+              <a href="/products" className="text-sm font-bold text-primary hover:underline">
+                Browse all
+              </a>
+            </div>
+            <SlidingProductShelf
+              items={CATALOG_CATEGORIES}
+              getKey={(category) => category.slug}
+              itemClassName="w-36 sm:w-40"
+              label="Explore all categories"
+              renderItem={(category, _index, isClone) => (
+                <a
+                  href={`/category/${category.slug}`}
+                  tabIndex={isClone ? -1 : undefined}
+                  aria-hidden={isClone || undefined}
+                  className="group block rounded-xl border border-brand-border bg-white p-3 transition-shadow hover:shadow-card-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <ProductImage
+                    slug={category.slug}
+                    name={category.shortName}
+                    className="rounded-lg"
+                    sizes="(max-width: 640px) 144px, 160px"
+                  />
+                  <span className="mt-2 block text-sm font-bold group-hover:text-primary">
+                    {category.shortName}
+                  </span>
+                </a>
+              )}
+            />
+          </div>
+        </section>
+
+        {featuredCollections.map((collection) => (
+          <ProductRail
+            key={collection.title}
+            title={collection.title}
+            slugs={collection.slugs}
+          />
+        ))}
+
+        <section className="border-y border-brand-border bg-brand-tint py-10 md:py-12" aria-labelledby="printing-capabilities">
+          <div className="container-page grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+                In-house printing capabilities
+              </p>
+              <h2 id="printing-capabilities" className="mt-2 text-2xl font-black sm:text-3xl">
+                The right process for your product and order.
+              </h2>
+              <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {["Screen Printing", "Digital Printing", "Embroidery", "Sublimation & Laser Engraving"].map((method) => (
+                  <li key={method} className="flex items-center gap-2 rounded-lg border border-brand-border bg-white p-3 text-sm font-semibold">
+                    <Printer className="h-4 w-4 shrink-0 text-primary" />
+                    {method}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <a href={SITE_CONFIG.designToolPath} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-brand-primary px-5 py-3 font-bold text-brand-primary-foreground hover:bg-brand-primary-hover">
+              <Palette className="h-4 w-4" />
+              Start a design brief
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+        </section>
+
+        <section className="container-page py-10 md:py-12" aria-labelledby="bulk-orders-title">
+          <div className="rounded-2xl bg-brand-secondary p-6 text-brand-secondary-foreground sm:p-8 lg:flex lg:items-center lg:justify-between lg:gap-8">
+            <div className="max-w-2xl">
+              <p className="text-xs font-extrabold uppercase tracking-[0.16em]">
+                Bulk & event orders
+              </p>
+              <h2 id="bulk-orders-title" className="mt-2 text-2xl font-black sm:text-3xl">
+                One brief for your next big moment.
+              </h2>
+              <p className="mt-2 leading-6">
+                Orders from 50 to 5,000+ units. Tell us the event, products, and
+                quantities to get a tailored quote.
+              </p>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {EVENTS.map((event) => (
+                  <li key={event} className="rounded-full border border-brand-secondary-foreground/30 px-3 py-1.5 text-xs font-semibold">
+                    {event}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="mt-5 flex shrink-0 flex-wrap gap-2 lg:mt-0">
+              <a href="/#quote" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-primary px-4 py-2.5 font-bold text-brand-primary-foreground hover:bg-brand-primary-hover">
+                Request a quote <ArrowRight className="h-4 w-4" />
+              </a>
+              <a href={whatsappUrl("Hi Suriyan Prints, I need a quote for a bulk or event order.")} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-brand-secondary-foreground/40 px-4 py-2.5 font-bold hover:bg-white/15">
+                <MessageCircle className="h-4 w-4" /> WhatsApp
+              </a>
             </div>
           </div>
-          <div className="order-1 mx-auto w-full max-w-sm lg:order-2 lg:max-w-none">
-            <div className="rounded-[2rem] border border-white/25 bg-white/10 p-3 shadow-2xl backdrop-blur-sm">
-              <img
-                src="/images/event-tshirt-project.jpg"
-                alt="Custom event T-shirts printed for a Rotaract club"
-                className="aspect-[4/5] w-full rounded-[1.5rem] object-cover"
-                loading="eager"
-                decoding="async"
-              />
+        </section>
+
+        <section className="border-y border-brand-border bg-[#F7F7F7] py-10 md:py-12" aria-labelledby="clients-title">
+          <div className="container-page">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+                  Trusted organisations
+                </p>
+                <h2 id="clients-title" className="mt-2 text-2xl font-black sm:text-3xl">
+                  Made for teams across industries.
+                </h2>
+              </div>
+            </div>
+            <Tabs value={selectedSector} onValueChange={(value) => {
+              const sector = CLIENT_SECTORS.find((item) => item === value);
+              if (sector) setSelectedSector(sector);
+            }}>
+              <div className="no-scrollbar overflow-x-auto">
+                <TabsList aria-label="Filter clients by sector">
+                  {CLIENT_SECTORS.map((sector) => (
+                    <TabsTrigger key={sector} value={sector}>
+                      {sector} ({CLIENTS[sector].length})
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </div>
+              <TabsContent value={selectedSector}>
+                <ul className="mt-4 flex flex-wrap gap-2" aria-label={`${selectedSector} organisations`}>
+                  {CLIENTS[selectedSector].map((client) => (
+                    <li key={client} className="rounded-lg border border-brand-border bg-white px-4 py-2.5 text-sm font-bold">
+                      {client}
+                    </li>
+                  ))}
+                </ul>
+              </TabsContent>
+            </Tabs>
+          </div>
+        </section>
+
+        <section id="gallery" className="container-page scroll-mt-32 py-10 md:py-12" aria-labelledby="gallery-title">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+                Portfolio
+              </p>
+              <h2 id="gallery-title" className="mt-2 text-2xl font-black sm:text-3xl">
+                Work made for real projects.
+              </h2>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section id="products" className="container-page scroll-mt-28 py-16 md:py-24">
-        <div className="mb-10 flex flex-col gap-4 md:mb-14 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">
-              Browse the catalogue
-            </p>
-            <h2 className="text-3xl font-black tracking-tight md:text-4xl">
-              Products for your next project
-            </h2>
-            <p className="mt-3 text-muted-foreground">
-              Choose a category to explore available products and customisation
-              options.
-            </p>
-          </div>
-          <Link
-            to="/explore"
-            className="inline-flex items-center gap-2 font-bold text-primary hover:underline"
-          >
-            View all products <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((category) => (
-            <Link
-              key={category.name}
-              to={category.to}
-              className="group overflow-hidden rounded-2xl border border-border bg-card shadow-card transition-all hover:-translate-y-1 hover:shadow-card-hover"
-            >
-              <div className="aspect-[16/10] overflow-hidden bg-muted">
-                <img
-                  src={category.image}
-                  alt={category.name}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  loading="lazy"
-                  decoding="async"
-                />
+          <Tabs value={galleryFilter} onValueChange={(value) => {
+            if (value === "All" || value === "T-Shirts & Polos" || value === "Corporate Gifts" || value === "Printing & Bags") {
+              setGalleryFilter(value);
+            }
+          }}>
+            <div className="no-scrollbar mb-5 overflow-x-auto">
+              <TabsList aria-label="Filter portfolio images">
+                {(["All", "T-Shirts & Polos", "Corporate Gifts", "Printing & Bags"] as const).map((filter) => {
+                  const count = filter === "All"
+                    ? GALLERY_ITEMS.length
+                    : GALLERY_ITEMS.filter((item) => item.category === filter).length;
+                  return <TabsTrigger key={filter} value={filter}>{filter} ({count})</TabsTrigger>;
+                })}
+              </TabsList>
+            </div>
+            <TabsContent value={galleryFilter}>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                {gallery.map((item) => (
+                  <figure key={item.label} className="overflow-hidden rounded-xl border border-brand-border bg-white">
+                    <img
+                      src={item.image}
+                      alt={item.alt}
+                      className="aspect-square w-full bg-[#F7F7F7] object-cover"
+                      loading="lazy"
+                      decoding="async"
+                      width="480"
+                      height="480"
+                    />
+                    <figcaption className="p-3 text-sm font-semibold">{item.label}</figcaption>
+                  </figure>
+                ))}
               </div>
-              <div className="flex items-center justify-between gap-4 p-5">
-                <div>
-                  <h3 className="font-bold group-hover:text-primary">{category.name}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {category.description}
-                  </p>
-                </div>
-                <ArrowRight className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" />
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+            </TabsContent>
+          </Tabs>
+        </section>
 
-      <section id="services" className="border-y border-border bg-muted/50 py-16 md:py-20">
-        <div className="container-page">
-          <div className="mx-auto mb-10 max-w-2xl text-center">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">
-              What we offer
-            </p>
-            <h2 className="text-3xl font-black tracking-tight md:text-4xl">
-              Printing and customisation
+        <section className="border-y border-brand-border bg-brand-tint py-10 md:py-12" aria-labelledby="why-choose-us">
+          <div className="container-page">
+            <h2 id="why-choose-us" className="mb-5 text-2xl font-black sm:text-3xl">
+              Why choose Suriyan Prints?
             </h2>
-            <p className="mt-3 text-muted-foreground">
-              Tell us what you are making, where the design should go, and the
-              quantity you need.
-            </p>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {CORE_BENEFITS.map((benefit) => (
+                <li key={benefit} className="flex items-start gap-2 rounded-xl border border-brand-border bg-white p-4 text-sm font-semibold leading-5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  {benefit}
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="grid gap-5 md:grid-cols-3">
-            {[
-              {
-                icon: Shirt,
-                title: "Custom apparel",
-                text: "T-shirts, polo shirts, jerseys, and other apparel options.",
-              },
-              {
-                icon: Sparkles,
-                title: "Print and embroidery",
-                text: "Ask about DTF printing, embroidery, and logo customisation.",
-              },
-              {
-                icon: Package,
-                title: "Corporate gifts",
-                text: "Explore branded merchandise, drinkware, stationery, and gift sets.",
-              },
-            ].map(({ icon: Icon, title, text }) => (
-              <article
-                key={title}
-                className="rounded-2xl border border-border bg-card p-6 shadow-sm"
-              >
-                <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <h3 className="text-lg font-bold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">{text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {featuredProducts.length > 0 ? (
-        <section className="container-page py-16 md:py-24">
-          <div className="mb-10 max-w-2xl">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">
-              Featured products
+        <section className="container-page py-10 md:py-12" aria-labelledby="reviews-title">
+          <div className="mb-5">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+              Customer reviews
             </p>
-            <h2 className="text-3xl font-black tracking-tight md:text-4xl">
-              Find a starting point
+            <h2 id="reviews-title" className="mt-2 text-2xl font-black sm:text-3xl">
+              Feedback from our customers.
             </h2>
-            <p className="mt-3 text-muted-foreground">
-              Product pricing depends on the item, quantity, and customisation.
-              Request a quote for your requirements.
-            </p>
           </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-4 md:gap-6">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.slug} product={product} />
+          <div className="no-scrollbar flex snap-x gap-4 overflow-x-auto pb-3">
+            {TESTIMONIALS.map((review) => (
+              <figure key={review.name} className="w-[82vw] max-w-sm shrink-0 snap-start rounded-xl border border-brand-border bg-white p-5 sm:w-[42vw] lg:w-[31%]">
+                <p className="font-bold text-brand-text" aria-label={`${review.rating} out of 5 stars`}>
+                  {"★".repeat(review.rating)}
+                  <span className="ml-2 text-xs font-medium text-brand-muted">{review.rating}.0 / 5</span>
+                </p>
+                <blockquote className="mt-3 text-sm leading-6 text-brand-muted">
+                  “{review.text}”
+                </blockquote>
+                <figcaption className="mt-4 text-sm font-bold">{review.name}</figcaption>
+              </figure>
             ))}
           </div>
         </section>
-      ) : null}
 
-      <Suspense
-        fallback={
-          <section className="container-page py-16 text-center text-sm text-muted-foreground" aria-busy="true">
-            Loading project gallery...
-          </section>
-        }
-      >
-        <Gallery />
-      </Suspense>
-
-      <section className="bg-secondary py-16 text-white md:py-20">
-        <div className="container-page">
-          <div className="mx-auto mb-10 max-w-2xl text-center">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
-              How it works
-            </p>
-            <h2 className="text-3xl font-black tracking-tight text-white md:text-4xl">
-              From idea to enquiry
-            </h2>
-          </div>
-          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {[
-              "Choose your product",
-              "Share your artwork and requirements",
-              "Receive a quotation",
-              "Approve the design",
-              "Confirm delivery details",
-            ].map((step, index) => (
-              <li
-                key={step}
-                className="rounded-2xl border border-white/15 bg-white/5 p-5"
-              >
-                <span className="mb-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary font-bold text-white">
-                  {index + 1}
-                </span>
-                <p className="font-semibold leading-6">{step}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section id="about" className="container-page scroll-mt-28 py-16 md:py-24">
-        <div className="grid gap-10 rounded-3xl border border-border bg-card p-7 shadow-card md:grid-cols-[1fr_auto] md:items-center md:p-12">
-          <div className="max-w-2xl">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">
-              Why Suriyan Prints
-            </p>
-            <h2 className="text-3xl font-black tracking-tight md:text-4xl">
-              A clear process for custom orders
-            </h2>
-            <p className="mt-4 leading-7 text-muted-foreground">
-              Choose from the catalogue, share your design and quantity, and
-              contact our team for a quote before confirming an order. We serve
-              customers looking for custom printing and branded merchandise in
-              Hyderabad.
-            </p>
-          </div>
-          <a
-            href={whatsappUrl("Hi Suriyan Prints, I have a question about a custom order.")}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            <MessageCircle className="h-4 w-4" />
-            Ask us on WhatsApp
-          </a>
-        </div>
-      </section>
-
-      <section id="quote" className="scroll-mt-28 bg-muted/50 py-16 md:py-24">
-        <div className="container-page grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">
-              Contact Suriyan Prints
-            </p>
-            <h2 className="text-3xl font-black tracking-tight md:text-4xl">
-              Tell us what you need
-            </h2>
-            <p className="mt-4 leading-7 text-muted-foreground">
-              Include your product, quantity, and customisation requirements.
-              The form prepares a message for WhatsApp; it does not place an
-              order or charge you.
-            </p>
-            <div className="mt-8 space-y-4">
-              <a
-                href={`tel:${SITE_CONTACT.phoneTel}`}
-                className="flex items-center gap-3 font-semibold hover:text-primary"
-              >
-                <Phone className="h-5 w-5 text-primary" />
-                {SITE_CONTACT.phone}
-              </a>
-              <a
-                href={`mailto:${SITE_CONTACT.email}`}
-                className="flex items-center gap-3 font-semibold hover:text-primary"
-              >
-                <Mail className="h-5 w-5 text-primary" />
-                {SITE_CONTACT.email}
-              </a>
-              <p className="flex items-center gap-3 text-sm text-muted-foreground">
-                <MessageCircle className="h-5 w-5 text-primary" />
-                Hyderabad, Telangana, India
+        <section id="quote" className="scroll-mt-32 border-t border-brand-border bg-[#F7F7F7] py-10 md:py-12">
+          <div className="container-page">
+            <div className="mb-6 max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+                Quick quote
+              </p>
+              <h2 className="mt-2 text-2xl font-black sm:text-3xl">
+                Tell us what you need.
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Prepare an enquiry with your product, quantity, and contact
+                details. Review it before continuing to WhatsApp.
               </p>
             </div>
-          </div>
-
-          <form
-            onSubmit={submitQuote}
-            className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-card md:p-8"
-          >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="text-sm font-semibold">
-                Name
-                <input
-                  required
-                  autoComplete="name"
-                  value={quoteData.name}
-                  onChange={(event) => updateQuote("name", event.target.value)}
-                  className="mt-2 w-full rounded-lg border border-input bg-background px-3 py-3 font-normal"
-                />
-              </label>
-              <label className="text-sm font-semibold">
-                Phone number
-                <input
-                  required
-                  type="tel"
-                  autoComplete="tel"
-                  inputMode="tel"
-                  pattern="\+?[0-9]{10,15}"
-                  title="Enter a valid phone number."
-                  value={quoteData.phone}
-                  onChange={(event) => updateQuote("phone", event.target.value)}
-                  className="mt-2 w-full rounded-lg border border-input bg-background px-3 py-3 font-normal"
-                />
-              </label>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="text-sm font-semibold">
-                Email
-                <input
-                  required
-                  type="email"
-                  autoComplete="email"
-                  value={quoteData.email}
-                  onChange={(event) => updateQuote("email", event.target.value)}
-                  className="mt-2 w-full rounded-lg border border-input bg-background px-3 py-3 font-normal"
-                />
-              </label>
-              <label className="text-sm font-semibold">
-                Product required
-                <select
-                  required
-                  value={quoteData.product}
-                  onChange={(event) => updateQuote("product", event.target.value)}
-                  className="mt-2 w-full rounded-lg border border-input bg-background px-3 py-3 font-normal"
-                >
-                  {quoteProducts.map((product) => (
-                    <option key={product}>{product}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <label className="block text-sm font-semibold">
-              Quantity
-              <input
-                required
-                type="number"
-                min="1"
-                step="1"
-                inputMode="numeric"
-                value={quoteData.quantity}
-                onChange={(event) => updateQuote("quantity", event.target.value)}
-                className="mt-2 w-full rounded-lg border border-input bg-background px-3 py-3 font-normal"
-              />
-            </label>
-            <label className="block text-sm font-semibold">
-              Customisation details
-              <textarea
-                required
-                rows={3}
-                value={quoteData.customisation}
-                onChange={(event) => updateQuote("customisation", event.target.value)}
-                placeholder="Share colours, sizes, print placement, or artwork details."
-                className="mt-2 w-full resize-y rounded-lg border border-input bg-background px-3 py-3 font-normal"
-              />
-            </label>
-            <label className="block text-sm font-semibold">
-              Additional message <span className="font-normal text-muted-foreground">(optional)</span>
-              <textarea
-                rows={2}
-                value={quoteData.message}
-                onChange={(event) => updateQuote("message", event.target.value)}
-                className="mt-2 w-full resize-y rounded-lg border border-input bg-background px-3 py-3 font-normal"
-              />
-            </label>
-            <button
-              type="submit"
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground transition-colors hover:bg-primary/90"
-            >
-              Prepare WhatsApp enquiry <ArrowRight className="h-4 w-4" />
-            </button>
-            {whatsappMessage ? (
-              <div
-                role="status"
-                className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm"
-              >
-                <p className="font-semibold">Your enquiry is ready to send.</p>
-                <p className="mt-1 text-muted-foreground">
-                  WhatsApp will open with your details. Review the message and
-                  send it to contact Suriyan Prints.
+            <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
+              <QuoteRequestForm />
+              <aside className="rounded-2xl border border-brand-border bg-white p-5 sm:p-7">
+                <h3 className="text-xl font-black">{SITE_CONFIG.brandName}</h3>
+                <p className="mt-1 text-sm font-semibold text-brand-muted">
+                  {SITE_CONFIG.legalName} · Proprietor: {SITE_CONFIG.proprietor}
                 </p>
-                <a
-                  href={whatsappUrl(whatsappMessage)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-2 font-bold text-primary underline underline-offset-4"
-                >
-                  Open WhatsApp <ArrowRight className="h-4 w-4" />
-                </a>
-              </div>
-            ) : null}
-          </form>
-        </div>
-      </section>
+                <p className="mt-1 text-xs text-brand-muted">GSTIN: {SITE_CONFIG.gstin}</p>
+                <ul className="mt-5 space-y-4 text-sm">
+                  <li>
+                    <a href={`tel:${SITE_CONFIG.phoneTel}`} className="flex items-center gap-2 hover:text-primary hover:underline">
+                      <Phone className="h-4 w-4 shrink-0 text-primary" />
+                      {SITE_CONFIG.phone}
+                    </a>
+                  </li>
+                  <li>
+                    <a href={`mailto:${SITE_CONFIG.email}`} className="flex items-center gap-2 break-all hover:text-primary hover:underline">
+                      <Mail className="h-4 w-4 shrink-0 text-primary" />
+                      {SITE_CONFIG.email}
+                    </a>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>{SITE_CONFIG.address}</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Clock3 className="h-4 w-4 shrink-0 text-primary" />
+                    <span>{SITE_CONFIG.businessHours}</span>
+                  </li>
+                  <li>
+                    <a href={whatsappUrl("Hi Suriyan Prints, I have a question about a custom order.")} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-primary px-4 py-2.5 font-bold text-brand-primary-foreground hover:bg-brand-primary-hover">
+                      <MessageCircle className="h-4 w-4" />
+                      WhatsApp us
+                    </a>
+                  </li>
+                </ul>
+              </aside>
+            </div>
+            <p className="mt-5 inline-flex items-start gap-2 text-xs leading-5 text-muted-foreground">
+              <PackageCheck className="mt-0.5 h-4 w-4 shrink-0" />
+              Pricing, customisation, GST, production availability, and delivery
+              details are confirmed in your quote. A website enquiry does not
+              place an order.
+            </p>
+          </div>
+        </section>
 
-      <section className="container-page py-10 text-center text-sm text-muted-foreground">
-        <p>
-          Suriyan Prints offers custom T-shirt printing, corporate gifts, and
-          promotional merchandise for customers in Hyderabad, Telangana.
-        </p>
-      </section>
-
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "LocalBusiness",
-            "@id": "https://www.suriyanprints.com/#business",
-            name: "Suriyan Prints",
-            url: "https://www.suriyanprints.com/",
-            telephone: SITE_CONTACT.phoneTel,
-            email: SITE_CONTACT.email,
-            areaServed: {
-              "@type": "City",
-              name: "Hyderabad",
-              containedInPlace: {
-                "@type": "State",
-                name: "Telangana",
-              },
-            },
-          }),
-        }}
-      />
-    </div>
+        <section className="container-page py-8 text-sm text-muted-foreground" aria-label="Brand details">
+          <p>
+            {SITE_CONFIG.brandName} <span aria-hidden="true">·</span>{" "}
+            {SITE_CONFIG.brandSubtitle} <span aria-hidden="true">·</span>{" "}
+            {SITE_CONFIG.serviceArea}
+          </p>
+        </section>
+      </div>
+    </>
   );
 }

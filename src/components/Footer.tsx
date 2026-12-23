@@ -1,5 +1,6 @@
 import { Phone, Mail, MapPin, Shield, FileText, Cookie } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import { SITE_CONFIG } from "@/data/siteConfig";
 
 const Footer = () => {
   const location = useLocation();
@@ -26,11 +27,10 @@ const Footer = () => {
               <span className="text-xl font-bold font-heading text-gradient">Suriyan Prints</span>
             </div>
             <p className="text-secondary-foreground/70 text-sm leading-relaxed mb-4 max-w-sm">
-              Hyderabad's trusted partner for custom T-shirt printing, corporate gifting, uniforms, and promotional merchandise. Fast turnaround & precision quality.
+              {SITE_CONFIG.description}
             </p>
-            <div className="flex items-center gap-2 text-xs text-secondary-foreground/60">
-              <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Available Everyday: 8:00 AM – 12:00 PM (IST)</span>
+            <div className="text-xs text-secondary-foreground/60">
+              Business hours: {SITE_CONFIG.businessHours}
             </div>
           </div>
 
@@ -118,15 +118,15 @@ const Footer = () => {
             <ul className="space-y-3 text-sm text-secondary-foreground/70">
               <li className="flex gap-2 items-start">
                 <MapPin className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" />
-                <span>Ayodhya Nagar, Quthbullapur, Hyderabad, Telangana 500055, India</span>
+                <span>{SITE_CONFIG.address}</span>
               </li>
               <li className="flex gap-2 items-center">
                 <Phone className="w-4 h-4 text-primary flex-shrink-0" />
-                <a href="tel:+919676662304" className="hover:text-primary transition-colors">+91 96766 62304</a>
+                <a href={`tel:${SITE_CONFIG.phoneTel}`} className="hover:text-primary transition-colors">{SITE_CONFIG.phone}</a>
               </li>
               <li className="flex gap-2 items-center">
                 <Mail className="w-4 h-4 text-primary flex-shrink-0" />
-                <a href="mailto:suryaenterprises244@gmail.com" className="hover:text-primary transition-colors break-all">suryaenterprises244@gmail.com</a>
+                <a href={`mailto:${SITE_CONFIG.email}`} className="hover:text-primary transition-colors break-all">{SITE_CONFIG.email}</a>
               </li>
             </ul>
           </div>

@@ -2,12 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CATEGORIES } from "@/data/categories";
 import { CategoryPage } from "@/components/category-page";
 
-const cat = CATEGORIES.find((c) => c.slug === "stamps")!;
+const cat = CATEGORIES.find((c) => c.slug === "stamps-ink")!;
 
 export const Route = createFileRoute("/stamps")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/stamps" }],
     meta: [
-      { title: `${cat.name} — SuriyanPrints` },
+      { title: `${cat.name} | Suriyan Prints` },
       { name: "description", content: cat.blurb },
       { property: "og:title", content: `${cat.name} — SuriyanPrints` },
       { property: "og:description", content: cat.blurb },

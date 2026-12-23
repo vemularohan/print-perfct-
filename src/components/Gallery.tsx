@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import photo1 from "@/assets/photo-1.jpg";
 import photo2 from "@/assets/photo-2.jpg";
 import photo3 from "@/assets/photo-3.jpg";
@@ -80,23 +81,25 @@ const Gallery = () => {
           </p>
         </motion.div>
 
-        {/* Filter buttons */}
-        <div className="flex flex-wrap justify-center gap-3 mb-10">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setActiveCategory(cat)}
-              aria-pressed={activeCategory === cat}
-              className={`px-5 py-2 rounded-full text-sm font-medium transition-all-smooth ${activeCategory === cat
-                ? "gradient-primary animate-gradient text-primary-foreground shadow-card hover:scale-110 hover-glow"
-                : "bg-background text-muted-foreground hover:text-foreground border border-border hover:scale-105 hover:border-primary/40"
-                }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+        <Tabs
+          value={activeCategory}
+          onValueChange={(value) => {
+            const category = categories.find((item) => item === value);
+            if (category) setActiveCategory(category);
+          }}
+          className="mb-10"
+        >
+          <div className="no-scrollbar overflow-x-auto">
+            <TabsList aria-label="Filter portfolio images" className="mx-auto">
+              {categories.map((cat) => {
+                const count = cat === "All"
+                  ? images.length
+                  : images.filter((image) => image.category.includes(cat)).length;
+                return <TabsTrigger key={cat} value={cat}>{cat} ({count})</TabsTrigger>;
+              })}
+            </TabsList>
+          </div>
+        </Tabs>
 
         <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           <AnimatePresence mode="popLayout">

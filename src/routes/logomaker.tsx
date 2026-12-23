@@ -1,104 +1,179 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Sparkles, Palette, Download, Check } from "lucide-react";
-import { GradientPlaceholder } from "@/components/ui/gradient-placeholder";
-import { FadeIn } from "@/components/ui/fade-in";
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { ArrowRight, Palette } from "lucide-react";
+import { CATALOG } from "@/data/catalog";
+import { whatsappUrl } from "@/data/site";
 
 export const Route = createFileRoute("/logomaker")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.suriyanprints.com/logomaker" }],
     meta: [
-      { title: "Free Logo Maker — SuriyanPrints" },
-      { name: "description", content: "Create a professional business logo for free. Choose a template, customise colours and text, download instantly." },
-      { property: "og:title", content: "Free Logo Maker — SuriyanPrints" },
-      { property: "og:description", content: "Hundreds of templates. Fully customisable. Download in PNG or SVG." },
+      { title: "Design Brief Builder | Suriyan Prints" },
+      {
+        name: "description",
+        content:
+          "Create a simple design brief for custom printed products and send it to Suriyan Prints for a design enquiry.",
+      },
     ],
   }),
-  component: LogoMaker,
+  component: DesignBriefBuilder,
 });
 
-const STEPS = [
-  { Icon: Sparkles, title: "Choose a Template", body: "Browse hundreds of professionally designed templates by industry." },
-  { Icon: Palette, title: "Customise It", body: "Edit colours, fonts and layout to match your brand identity." },
-  { Icon: Download, title: "Download & Use", body: "Export in PNG or SVG and use anywhere — cards, web, signage." },
-];
+function DesignBriefBuilder() {
+  const [brandName, setBrandName] = useState("");
+  const [product, setProduct] = useState(CATALOG[0].name);
+  const [color, setColor] = useState("Navy");
+  const [details, setDetails] = useState("");
+  const [preparedMessage, setPreparedMessage] = useState("");
 
-const BENEFITS = ["Free to use", "Hundreds of templates", "Fully customisable", "Download in PNG / SVG"];
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPreparedMessage(
+      [
+        "Hi Suriyan Prints, I'd like help preparing a design for a custom product.",
+        `Brand or organisation: ${brandName.trim()}`,
+        `Product: ${product}`,
+        `Preferred colour: ${color}`,
+        details.trim() ? `Design notes: ${details.trim()}` : "",
+        "Please confirm design options, pricing, and production availability.",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
+  };
 
-function LogoMaker() {
-  const styles = ["Modern Mark", "Wordmark", "Monogram", "Emblem", "Mascot", "Abstract", "Lettermark", "Combination", "Geometric"];
   return (
     <div>
-      <section className="bg-gradient-to-br from-primary to-secondary text-white">
-        <div className="container-page py-20 text-center">
-          <FadeIn>
-            <p className="uppercase tracking-widest text-xs font-semibold opacity-80 mb-3">Free Tool</p>
-            <h1 className="text-white max-w-3xl mx-auto mb-4">Create Your Free Business Logo</h1>
-            <p className="text-lg opacity-90 max-w-xl mx-auto mb-8">Choose a template, customise colours & text, download instantly.</p>
-            <button className="inline-flex items-center gap-2 bg-white text-primary font-semibold rounded-md px-7 py-3.5 hover:bg-white/90 transition shadow-card">
-              Start Designing for Free
-            </button>
-          </FadeIn>
-          <div className="mt-12 grid grid-cols-3 gap-5 max-w-3xl mx-auto">
-            {["Aura Studio", "Northwind Co", "Saffron + Co"].map((n) => (
-              <div key={n} className="bg-white/10 backdrop-blur rounded-xl p-8 text-center">
-                <div className="text-2xl font-bold tracking-tight">{n}</div>
-                <div className="text-xs opacity-80 mt-1">Sample mark</div>
-              </div>
-            ))}
+      <header className="border-b border-border bg-muted/40 py-10 md:py-14">
+        <div className="container-page max-w-4xl">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+            Design support
+          </p>
+          <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">
+            Start a design brief
+          </h1>
+          <p className="mt-3 max-w-2xl leading-6 text-muted-foreground">
+            Share a few details about your brand and product. This tool prepares
+            an enquiry for WhatsApp; it does not generate final artwork or a
+            production proof.
+          </p>
+        </div>
+      </header>
+
+      <section className="container-page grid gap-8 py-8 md:py-12 lg:grid-cols-[1fr_0.85fr]">
+        <form
+          onSubmit={submit}
+          className="space-y-5 rounded-xl border border-border bg-card p-5 shadow-card sm:p-7"
+        >
+          <label className="block text-sm font-semibold">
+            Brand or organisation name
+            <input
+              required
+              maxLength={100}
+              value={brandName}
+              onChange={(event) => {
+                setBrandName(event.target.value);
+                setPreparedMessage("");
+              }}
+              className="mt-1.5 min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 font-normal"
+            />
+          </label>
+          <label className="block text-sm font-semibold">
+            Product
+            <select
+              value={product}
+              onChange={(event) => {
+                setProduct(event.target.value);
+                setPreparedMessage("");
+              }}
+              className="mt-1.5 min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 font-normal"
+            >
+              {CATALOG.map((item) => (
+                <option key={item.slug} value={item.name}>{item.name}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm font-semibold">
+            Preferred colour
+            <select
+              value={color}
+              onChange={(event) => {
+                setColor(event.target.value);
+                setPreparedMessage("");
+              }}
+              className="mt-1.5 min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 font-normal"
+            >
+              {["Navy", "Blue", "Black", "White", "Red", "Green", "Other"].map((item) => (
+                <option key={item} value={item}>{item}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm font-semibold">
+            Design notes
+            <textarea
+              rows={4}
+              maxLength={1000}
+              value={details}
+              onChange={(event) => {
+                setDetails(event.target.value);
+                setPreparedMessage("");
+              }}
+              placeholder="Describe the look, placement, or design details you have in mind."
+              className="mt-1.5 w-full resize-y rounded-lg border border-input bg-background px-3 py-2 font-normal"
+            />
+          </label>
+          <button
+            type="submit"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground hover:bg-primary/90"
+          >
+            Prepare design enquiry <ArrowRight className="h-4 w-4" />
+          </button>
+          {preparedMessage ? (
+            <div role="status" className="rounded-lg border border-border bg-muted/50 p-4">
+              <p className="text-sm font-semibold">Your design brief is ready.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Review and send it to the team in WhatsApp.
+              </p>
+              <a
+                href={whatsappUrl(preparedMessage)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex min-h-10 items-center justify-center rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
+              >
+                Continue to WhatsApp
+              </a>
+            </div>
+          ) : null}
+        </form>
+
+        <aside className="rounded-xl border border-border bg-card p-6">
+          <div className="flex items-center gap-2 text-primary">
+            <Palette className="h-5 w-5" />
+            <h2 className="font-bold">Brief preview</h2>
           </div>
-        </div>
-      </section>
-
-      <section className="container-page py-16">
-        <h2 className="text-center mb-12">How it works</h2>
-        <div className="grid md:grid-cols-3 gap-8">
-          {STEPS.map((s, i) => (
-            <FadeIn key={s.title} delay={i * 0.1}>
-              <div className="text-center">
-                <div className="h-14 w-14 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center mb-4">
-                  <s.Icon className="h-6 w-6" />
-                </div>
-                <h3 className="mb-2">{s.title}</h3>
-                <p className="text-muted-foreground">{s.body}</p>
-              </div>
-            </FadeIn>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-surface">
-        <div className="container-page py-16">
-          <h2 className="mb-8 border-l-4 border-primary pl-4">Template Gallery</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
-            {styles.map((s, i) => (
-              <FadeIn key={s} delay={i * 0.04}>
-                <div className="group relative">
-                  <GradientPlaceholder name={`logo-${s}`} ratio="square" label={s} />
-                  <button className="absolute inset-x-3 bottom-3 opacity-0 group-hover:opacity-100 bg-white text-primary font-medium rounded-md py-2 text-sm transition-opacity">
-                    Use This Template
-                  </button>
-                </div>
-              </FadeIn>
-            ))}
+          <div
+            className="mt-5 flex min-h-52 flex-col items-center justify-center rounded-lg border border-border bg-muted p-6 text-center"
+            aria-live="polite"
+          >
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              {product}
+            </span>
+            <span className="mt-3 max-w-full break-words text-2xl font-black text-primary">
+              {brandName.trim() || "Your brand"}
+            </span>
+            <span className="mt-2 text-sm text-muted-foreground">
+              Preferred colour: {color}
+            </span>
           </div>
-        </div>
-      </section>
-
-      <section className="container-page py-12 grid grid-cols-2 md:grid-cols-4 gap-6">
-        {BENEFITS.map((b) => (
-          <div key={b} className="flex items-center gap-2 text-sm">
-            <Check className="h-5 w-5 text-success" /> <span className="font-medium">{b}</span>
-          </div>
-        ))}
-      </section>
-
-      <section className="container-page pb-16">
-        <div className="rounded-2xl bg-primary text-primary-foreground p-10 text-center">
-          <h2 className="text-primary-foreground mb-3">Print your new logo today</h2>
-          <p className="opacity-90 mb-6">Put your finished mark on cards, t-shirts, stamps and more.</p>
-          <Link to="/business-cards" className="inline-flex items-center gap-2 bg-white text-primary font-semibold rounded-md px-6 py-3 hover:bg-white/90 transition">
-            Browse Products
-          </Link>
-        </div>
+          <p className="mt-4 text-sm leading-6 text-muted-foreground">
+            This is a text preview of your brief, not a generated logo or final
+            artwork. The team can discuss design options after receiving your
+            enquiry.
+          </p>
+          <a href="/products" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+            Browse the catalogue <ArrowRight className="h-4 w-4" />
+          </a>
+        </aside>
       </section>
     </div>
   );

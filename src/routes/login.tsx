@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { MessageCircle, Phone } from "lucide-react";
 import { SITE_CONTACT, whatsappUrl } from "@/data/site";
 
@@ -6,6 +6,7 @@ export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
       { title: "Online Accounts | Suriyan Prints" },
+      { name: "robots", content: "noindex,follow" },
       {
         name: "description",
         content:
@@ -47,9 +48,9 @@ function LoginPage() {
             WhatsApp
           </a>
         </div>
-        <Link to="/explore" className="mt-6 inline-block text-sm font-semibold text-primary hover:underline">
+        <a href="/products" className="mt-6 inline-block text-sm font-semibold text-primary hover:underline">
           Browse products
-        </Link>
+        </a>
       </div>
     </section>
   );

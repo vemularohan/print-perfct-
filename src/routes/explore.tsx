@@ -4,6 +4,7 @@ import { ArrowRight, Search } from "lucide-react";
 import { ProductCard } from "@/components/product-card";
 import { PRODUCTS } from "@/data/products";
 import { whatsappUrl } from "@/data/site";
+import { getResponsiveImageProps } from "@/lib/images";
 
 export const Route = createFileRoute("/explore")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -33,7 +34,7 @@ const categories = [
   {
     name: "Corporate Gifts",
     description: "Branded gift sets and merchandise for teams and clients.",
-    image: "/images/photo-gifts.png",
+    image: "/images/photo-albums.png",
     to: "/photo-gifts",
   },
   {
@@ -168,10 +169,11 @@ function ExplorePage() {
               >
                 <div className="aspect-[16/10] overflow-hidden bg-muted">
                   <img
-                    src={category.image}
+                    {...getResponsiveImageProps(category.image)}
                     alt={category.name}
                     loading="lazy"
                     decoding="async"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>

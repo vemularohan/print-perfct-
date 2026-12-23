@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { getResponsiveImageProps } from "@/lib/images";
 
 type Props = {
   name: string;
@@ -78,10 +79,12 @@ export function GradientPlaceholder({ name, className, ratio = "4-5", label }: P
       aria-label={name}
     >
       <img
-        src={imgUrl}
+        {...getResponsiveImageProps(imgUrl)}
         alt={name}
         className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 hover:scale-105"
         loading="lazy"
+        decoding="async"
+        sizes="(max-width: 640px) 50vw, 33vw"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
       <div className="absolute inset-0 flex items-end p-4">

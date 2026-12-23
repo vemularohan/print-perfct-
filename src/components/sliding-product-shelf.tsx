@@ -1,0 +1,301 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+type SlideMode = "step" | "marquee";
+
+type SlidingProductShelfProps<T> = {
+  items: readonly T[];
+  getKey: (item: T, index: number) => string;
+  renderItem: (item: T, index: number, isClone: boolean) => ReactNode;
+  itemClassName: string;
+  label: string;
+  slideMode?: SlideMode;
+};
+
+type DragState = {
+  pointerId: number;
+  startX: number;
+  startScrollLeft: number;
+  moved: boolean;
+};
+
+export function SlidingProductShelf<T>({
+  items,
+  getKey,
+  renderItem,
+  itemClassName,
+  label,
+  slideMode = "step",
+}: SlidingProductShelfProps<T>) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<DragState | null>(null);
+  const suppressClickRef = useRef(false);
+  const suppressClickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [inView, setInView] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [hasOverflow, setHasOverflow] = useState(false);
+  const [canScrollBack, setCanScrollBack] = useState(false);
+  const [canScrollForward, setCanScrollForward] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    const element = viewportRef.current;
+    if (!element) return;
+    if (!("IntersectionObserver" in window)) {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track) return;
+    const update = () => {
+      const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+      setHasOverflow(maxScroll > 1);
+      setCanScrollBack(viewport.scrollLeft > 1);
+      setCanScrollForward(viewport.scrollLeft < maxScroll - 1);
+    };
+    update();
+    const resizeObserver = "ResizeObserver" in window ? new ResizeObserver(update) : null;
+    resizeObserver?.observe(viewport);
+    resizeObserver?.observe(track);
+    viewport.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      resizeObserver?.disconnect();
+      viewport.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [items.length, slideMode]);
+
+  useEffect(
+    () => () => {
+      if (suppressClickTimer.current) clearTimeout(suppressClickTimer.current);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (
+      slideMode !== "step" ||
+      !inView ||
+      paused ||
+      reducedMotion ||
+      items.length < 2
+    ) {
+      return;
+    }
+    const interval = window.setInterval(() => {
+      const viewport = viewportRef.current;
+      const track = trackRef.current;
+      if (!viewport || !track) return;
+      const firstGroup = track.children.item(0) as HTMLElement | null;
+      const first = firstGroup?.firstElementChild as HTMLElement | null;
+      const next = first?.nextElementSibling as HTMLElement | null;
+      const itemStep = first && next ? next.offsetLeft - first.offsetLeft : 0;
+      const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+      if (!itemStep || maxScroll <= 1) return;
+      if (viewport.scrollLeft >= maxScroll - 2) {
+        viewport.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        viewport.scrollTo({
+          left: Math.min(viewport.scrollLeft + itemStep, maxScroll),
+          behavior: "smooth",
+        });
+      }
+    }, 3500);
+    return () => window.clearInterval(interval);
+  }, [inView, items.length, paused, reducedMotion, slideMode]);
+
+  const moveByCards = (direction: -1 | 1) => {
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track) return;
+    const firstGroup = track.children.item(0) as HTMLElement | null;
+    const first = firstGroup?.firstElementChild as HTMLElement | null;
+    const next = first?.nextElementSibling as HTMLElement | null;
+    const itemStep = first && next ? next.offsetLeft - first.offsetLeft : 0;
+    const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+    if (!itemStep || maxScroll <= 1) return;
+    let target = viewport.scrollLeft + direction * itemStep * 2;
+    if (direction > 0 && viewport.scrollLeft >= maxScroll - 2) target = 0;
+    if (direction < 0 && viewport.scrollLeft <= 1) target = maxScroll;
+    viewport.scrollTo({
+      left: Math.max(0, Math.min(target, maxScroll)),
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  };
+
+  const finishPointer = (pointerId: number, pointerType: string) => {
+    const viewport = viewportRef.current;
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== pointerId) return;
+    if (viewport?.hasPointerCapture(pointerId)) viewport.releasePointerCapture(pointerId);
+    if (drag.moved) {
+      suppressClickRef.current = true;
+      if (suppressClickTimer.current) clearTimeout(suppressClickTimer.current);
+      suppressClickTimer.current = setTimeout(() => {
+        suppressClickRef.current = false;
+        suppressClickTimer.current = null;
+      }, 250);
+    }
+    dragRef.current = null;
+    setDragging(false);
+    setPaused(pointerType === "mouse");
+  };
+
+  return (
+    <div
+      role="region"
+      aria-label={label}
+      aria-roledescription="carousel"
+      className="group relative"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => {
+        if (!dragRef.current) setPaused(false);
+      }}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setPaused(false);
+        }
+      }}
+      onClickCapture={(event) => {
+        if (!suppressClickRef.current) return;
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClickRef.current = false;
+        if (suppressClickTimer.current) clearTimeout(suppressClickTimer.current);
+        suppressClickTimer.current = null;
+      }}
+    >
+      <div
+        ref={viewportRef}
+        className={`no-scrollbar overflow-x-auto ${slideMode === "step" ? "snap-x snap-mandatory" : ""} ${dragging ? "cursor-grabbing" : "cursor-grab"} select-none`}
+        onPointerDown={(event) => {
+          setPaused(true);
+          if (event.pointerType !== "mouse") return;
+          dragRef.current = {
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startScrollLeft: event.currentTarget.scrollLeft,
+            moved: false,
+          };
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => {
+          const drag = dragRef.current;
+          if (!drag || drag.pointerId !== event.pointerId) return;
+          const delta = event.clientX - drag.startX;
+          if (Math.abs(delta) > 5 && !drag.moved) {
+            drag.moved = true;
+            setDragging(true);
+          }
+          if (drag.moved) {
+            event.preventDefault();
+            event.currentTarget.scrollLeft = drag.startScrollLeft - delta;
+          }
+        }}
+        onPointerUp={(event) => finishPointer(event.pointerId, event.pointerType)}
+        onPointerCancel={(event) => finishPointer(event.pointerId, event.pointerType)}
+        onScroll={() => {
+          const viewport = viewportRef.current;
+          if (!viewport) return;
+          const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+          setHasOverflow(maxScroll > 1);
+          setCanScrollBack(viewport.scrollLeft > 1);
+          setCanScrollForward(viewport.scrollLeft < maxScroll - 1);
+        }}
+      >
+        <div
+          ref={trackRef}
+          className={`flex ${slideMode === "marquee" ? "w-max animate-shelf-marquee" : "w-max min-w-full gap-4"}`}
+          style={{
+            animationDuration: `${Math.max(15, items.length * 2.5)}s`,
+            animationPlayState: inView && !paused && !reducedMotion ? "running" : "paused",
+          }}
+        >
+          {(slideMode === "marquee" ? [false, true] : [false]).map((isClone) => (
+            <div
+              key={isClone ? "cloned-shelf" : "shelf"}
+              aria-hidden={isClone || undefined}
+              className={`flex shrink-0 gap-4 ${slideMode === "marquee" ? "pr-4" : ""}`}
+            >
+              {items.map((item, itemIndex) => (
+                <div
+                  key={`${getKey(item, itemIndex)}-${isClone ? "clone" : "item"}`}
+                  className={`${itemClassName} shrink-0 snap-start transition-[transform,opacity] duration-500 ease-out ${inView || reducedMotion ? "translate-x-0 opacity-100" : "translate-x-12 opacity-0"} motion-reduce:transform-none motion-reduce:opacity-100`}
+                  style={{
+                    transitionDelay: inView && !reducedMotion
+                      ? `${Math.min(itemIndex * 60, 420)}ms`
+                      : "0ms",
+                  }}
+                >
+                  {renderItem(item, itemIndex, isClone)}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {hasOverflow ? (
+        <>
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-background to-transparent transition-opacity ${canScrollBack ? "opacity-100" : "opacity-0"}`}
+          />
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-background to-transparent transition-opacity ${canScrollForward ? "opacity-100" : "opacity-0"}`}
+          />
+          <button
+            type="button"
+            aria-label={`Previous ${label}`}
+            onClick={() => moveByCards(-1)}
+            disabled={!canScrollBack}
+            className="absolute left-1 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-text shadow-md ring-1 ring-brand-border transition hover:ring-2 hover:ring-brand-primary disabled:cursor-not-allowed disabled:opacity-40 sm:left-2"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            aria-label={`Next ${label}`}
+            onClick={() => moveByCards(1)}
+            disabled={!canScrollForward}
+            className="absolute right-1 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-text shadow-md ring-1 ring-brand-border transition hover:ring-2 hover:ring-brand-primary disabled:cursor-not-allowed disabled:opacity-40 sm:right-2"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </>
+      ) : null}
+    </div>
+  );
+}

@@ -5,6 +5,7 @@ import type { Category } from "@/data/categories";
 import { getProductsByCategory } from "@/data/products";
 import { ProductCard } from "@/components/product-card";
 import { FadeIn } from "@/components/ui/fade-in";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { whatsappUrl } from "@/data/site";
 
 export function CategoryPage({ category }: { category: Category }) {
@@ -40,67 +41,61 @@ export function CategoryPage({ category }: { category: Category }) {
         </div>
       </section>
 
-      <div className="container-page border-b border-border py-4">
-        <div className="no-scrollbar flex gap-2 overflow-x-auto">
-          {["View All", ...category.subCategories].map((subCategory) => (
-            <button
-              key={subCategory}
-              type="button"
-              onClick={() => setActive(subCategory)}
-              aria-pressed={active === subCategory}
-              className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                active === subCategory
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-background text-foreground hover:border-primary hover:text-primary"
-              }`}
-            >
-              {subCategory}
-            </button>
-          ))}
-        </div>
-      </div>
-
       <section className="container-page py-10 md:py-14">
-        <div className="mb-7 flex flex-wrap items-baseline justify-between gap-3 border-b border-border/50 pb-4">
-          <h2 className="text-xl font-bold tracking-tight">
-            {active}
-            <span className="ml-2 font-normal text-muted-foreground">
-              ({filtered.length})
-            </span>
-          </h2>
-          <Link
-            to="/"
-            hash="quote"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
-          >
-            Request a quote <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        {filtered.length ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-            {filtered.map((product, index) => (
-              <FadeIn key={product.slug} delay={index * 0.02}>
-                <ProductCard product={product} />
-              </FadeIn>
-            ))}
+        <Tabs value={active} onValueChange={setActive}>
+          <div className="no-scrollbar overflow-x-auto border-b border-brand-border">
+            <TabsList aria-label={`Filter ${category.name} products`}>
+              {["View All", ...category.subCategories].map((subCategory) => {
+                const count = subCategory === "View All"
+                  ? products.length
+                  : products.filter((product) => product.subCategory === subCategory).length;
+                return (
+                  <TabsTrigger key={subCategory} value={subCategory}>
+                    {subCategory === "View All" ? "All" : subCategory} ({count})
+                  </TabsTrigger>
+                );
+              })}
+            </TabsList>
           </div>
-        ) : (
-          <div className="rounded-2xl border border-border bg-card py-16 text-center">
-            <p className="font-semibold">No products in this category yet.</p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Contact us to ask about a custom requirement.
-            </p>
-            <a
-              href={whatsappUrl(`Hi Suriyan Prints, I'm looking for ${category.name}.`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-block font-semibold text-primary hover:underline"
-            >
-              Ask on WhatsApp
-            </a>
-          </div>
-        )}
+          <TabsContent value={active}>
+            <div className="mb-7 mt-5 flex flex-wrap items-baseline justify-between gap-3 border-b border-border/50 pb-4">
+              <h2 className="text-xl font-bold tracking-tight">
+                {active}<span className="ml-2 font-normal text-muted-foreground">({filtered.length})</span>
+              </h2>
+              <Link
+                to="/"
+                hash="quote"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+              >
+                Request a quote <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            {filtered.length ? (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+                {filtered.map((product, index) => (
+                  <FadeIn key={product.slug} delay={index * 0.02}>
+                    <ProductCard product={product} />
+                  </FadeIn>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-border bg-card py-16 text-center">
+                <p className="font-semibold">No products in this category yet.</p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Contact us to ask about a custom requirement.
+                </p>
+                <a
+                  href={whatsappUrl(`Hi Suriyan Prints, I'm looking for ${category.name}.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-block font-semibold text-primary hover:underline"
+                >
+                  Ask on WhatsApp
+                </a>
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
       </section>
 
       <section className="border-t border-border bg-muted/50">
