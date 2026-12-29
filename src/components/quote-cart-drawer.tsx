@@ -122,38 +122,38 @@ export function QuoteCartDrawer({ open, onOpenChange }: Props) {
               : "Add products to prepare your GST quote & order."}
           </SheetDescription>
 
-          {/* Live Tier Unlock Progress Bar */}
-          <div className="mt-3 rounded-xl border border-brand-border bg-brand-tint p-3">
-            <div className="flex items-center justify-between gap-2 text-xs font-extrabold">
-              <span className="inline-flex items-center gap-1.5 text-brand-primary">
-                <Trophy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {/* Sharp 3px Tier Unlock Progress Bar */}
+          <div className="mt-3 border border-[#E3DFD7] bg-[#F4F1EA] p-3">
+            <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-semibold uppercase tracking-wide">
+              <span className="inline-flex items-center gap-1.5 text-[#111318]">
+                <Trophy className="h-3 w-3 shrink-0 text-brand-primary" aria-hidden="true" />
                 {progress.nextTier
-                  ? `Add ${formatINR(progress.remaining)} more for ${progress.nextTier.label}!`
-                  : "All Reward Tiers Unlocked!"}
+                  ? `Add ${formatINR(progress.remaining)} for ${progress.nextTier.label}`
+                  : "All bulk perks unlocked"}
               </span>
-              <span className="shrink-0 tabular-nums text-brand-secondary">
+              <span className="shrink-0 tabular-nums text-[#5A606B]">
                 {progress.percent}%
               </span>
             </div>
 
-            <div className="relative mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white ring-1 ring-brand-border">
+            <div className="relative mt-2 h-[3px] w-full bg-[#D4CFC5]">
               <div
-                className="h-full rounded-full bg-brand-primary transition-all duration-500 ease-out"
+                className="h-full bg-brand-primary transition-all duration-300 ease-out"
                 style={{ width: `${progress.percent}%` }}
               />
             </div>
 
-            <div className="mt-2 grid grid-cols-3 gap-1 text-center">
+            <div className="mt-2 grid grid-cols-3 gap-1 font-mono text-[10px] text-[#5A606B]">
               {REWARD_TIERS.map((tier) => {
                 const unlocked = totals.subtotal >= tier.threshold;
                 return (
                   <span
                     key={tier.id}
                     className={cn(
-                      "rounded-md px-1 py-0.5 text-[10px] font-bold leading-tight",
+                      "border px-1 py-0.5 text-center font-semibold",
                       unlocked
-                        ? "bg-brand-accent text-brand-accent-foreground"
-                        : "bg-white text-brand-muted ring-1 ring-brand-border",
+                        ? "border-[#111318] bg-[#111318] text-white"
+                        : "border-[#E3DFD7] bg-white text-[#5A606B]",
                     )}
                   >
                     {unlocked ? "✓ " : ""}

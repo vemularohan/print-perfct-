@@ -71,17 +71,17 @@ export function ProductImage({
 
   return (
     <div
-      className={`relative ${aspectClassName} w-full overflow-hidden bg-[#F7F7F7] ${className}`}
+      className={`relative ${aspectClassName} w-full overflow-hidden bg-[#F4F1EA] ${className}`}
     >
       {!loaded && !failed ? (
-        <div aria-hidden="true" className="absolute inset-0 animate-pulse bg-gray-200" />
+        <div aria-hidden="true" className="absolute inset-0 animate-pulse bg-[#EAE6DC]" />
       ) : null}
       {failed ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-brand-tint px-4 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-primary/10 ring-1 ring-brand-primary/20">
-            <Icon className="h-6 w-6 text-brand-primary" aria-hidden="true" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#F4F1EA] px-4 text-center">
+          <span className="flex h-10 w-10 items-center justify-center border border-[#D4CFC5] bg-white">
+            <Icon className="h-5 w-5 text-brand-primary" aria-hidden="true" />
           </span>
-          <span className="line-clamp-2 text-xs font-bold leading-snug text-brand-text sm:text-sm">
+          <span className="line-clamp-2 font-mono text-[11px] font-medium uppercase tracking-wide text-[#111318]">
             {name}
           </span>
         </div>

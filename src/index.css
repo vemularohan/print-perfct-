@@ -4,15 +4,21 @@
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-6;
+    @apply mx-auto w-full max-w-[1520px] px-3 sm:px-5 lg:px-8;
   }
 
   .btn-primary {
-    @apply rounded-lg bg-brand-primary px-6 py-3 font-semibold text-brand-primary-foreground shadow-sm transition-colors hover:bg-brand-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    @apply rounded-[4px] bg-brand-primary px-5 py-2.5 text-sm font-semibold text-brand-primary-foreground transition-colors hover:bg-brand-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
   }
 
   .btn-secondary {
-    @apply rounded-lg border border-primary bg-white px-6 py-3 font-semibold text-primary transition-colors hover:bg-primary/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    @apply rounded-[4px] border border-[#111318] bg-white px-5 py-2.5 text-sm font-semibold text-[#111318] transition-colors hover:bg-[#111318] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+  }
+
+  .drafting-grid {
+    background-color: #F4F1EA;
+    background-image: radial-gradient(#C8C2B6 0.85px, transparent 0.85px);
+    background-size: 24px 24px;
   }
 
   .no-scrollbar {
@@ -27,64 +33,65 @@
 
 @layer base {
   :root {
-    /* Exact palette extracted from official Suriyan Prints logo (assets/suriyanprintslogo-optimized.jpg) */
-    --brand-primary: #A30307;           /* Crimson Red ("SURIYAN") — 8.16:1 AAA with #FFFFFF */
+    /* Tactile Paper & Ink Surfaces paired with Suriyan Prints logo palette */
+    --brand-primary: #A30307;           /* Logo Crimson ("SURIYAN") */
     --brand-primary-rgb: 163 3 7;
-    --brand-primary-dark: #7E0205;      /* Deep Crimson hover — 11.06:1 AAA with #FFFFFF */
+    --brand-primary-dark: #7E0205;
     --brand-primary-hover: #7E0205;
     --brand-primary-foreground: #FFFFFF;
-    --brand-secondary: #031A3E;         /* Deep Navy ("PRINTS") — 17.20:1 AAA with #FFFFFF */
+    --brand-secondary: #031A3E;         /* Logo Deep Navy ("PRINTS") */
     --brand-secondary-foreground: #FFFFFF;
     --brand-secondary-foreground-rgb: 255 255 255;
-    --brand-accent: #F19E0D;            /* Sun-Ray Golden Amber — 8.14:1 AAA with #111827 */
-    --brand-accent-foreground: #111827;
-    --brand-tint: #FDF4F4;              /* 5% crimson surface tint */
-    --brand-tint-navy: #F2F5FA;         /* 5% navy surface tint */
-    --brand-tint-gold: #FEF8EB;         /* 7% gold surface tint */
+    --brand-accent: #F19E0D;            /* Logo Brass Gold */
+    --brand-accent-foreground: #111318;
+    --brand-tint: #F4F1EA;              /* Warm proof paper tint */
+    --brand-tint-navy: #EEF1F6;
+    --brand-tint-gold: #F7F1E1;
 
-    /* Retail Base Tokens */
-    --product-image-background: #F6F7F9;
-    --brand-border: #E5E7EB;
-    --brand-text: #111827;
-    --brand-muted: #6B7280;
+    /* Paper & Ink Retail Base */
+    --product-image-background: #FFFFFF;
+    --brand-border: #E3DFD7;
+    --brand-text: #111318;
+    --brand-muted: #5A606B;
 
-    --background: 0 0% 100%;            /* #FFFFFF */
-    --foreground: 221 39% 11%;          /* #111827 */
+    --background: 40 30% 96%;           /* #F9F7F3 warm uncoated paper */
+    --foreground: 223 17% 8%;           /* #111318 ink black */
     --card: 0 0% 100%;
-    --card-foreground: 221 39% 11%;
-    --surface: 220 14% 97%;             /* #F6F7F9 */
-    --footer: 217 91% 13%;              /* #031A3E */
+    --card-foreground: 223 17% 8%;
+    --surface: 42 29% 94%;              /* #F4F1EA drafting stock */
+    --footer: 223 17% 8%;               /* #111318 */
     --footer-foreground: 0 0% 98%;
-    --success: 147 81% 26%;             /* #0D7A3E — 5.43:1 AA with #FFFFFF */
+    --success: 147 81% 26%;             /* #0D7A3E */
     --popover: 0 0% 100%;
-    --popover-foreground: 221 39% 11%;
+    --popover-foreground: 223 17% 8%;
 
     --primary: 358 96% 33%;             /* #A30307 */
-    --primary-foreground: 0 0% 100%;    /* #FFFFFF */
+    --primary-foreground: 0 0% 100%;
     --secondary: 217 91% 13%;           /* #031A3E */
-    --secondary-foreground: 0 0% 100%;  /* #FFFFFF */
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 46%;     /* #6B7280 */
-    --accent: 0 60% 97%;                /* subtle crimson tint for ghost/outline hover */
-    --accent-foreground: 358 96% 33%;   /* #A30307 */
+    --secondary-foreground: 0 0% 100%;
+    --muted: 40 21% 93%;
+    --muted-foreground: 219 9% 39%;     /* #5A606B */
+    --accent: 40 21% 93%;
+    --accent-foreground: 223 17% 8%;
     --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 98%;
-    --border: 220 13% 91%;              /* #E5E7EB */
-    --input: 220 13% 86%;
-    --ring: 358 96% 33%;                /* #A30307 */
-    --radius: 0.65rem;
+    --border: 40 16% 87%;               /* #E3DFD7 */
+    --input: 38 14% 80%;                /* #D4CFC5 */
+    --ring: 358 96% 33%;
+    --radius: 0.25rem;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 221 39% 11%;
+    --sidebar-background: 40 30% 96%;
+    --sidebar-foreground: 223 17% 8%;
     --sidebar-primary: 358 96% 33%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 60% 97%;
-    --sidebar-accent-foreground: 358 96% 33%;
-    --sidebar-border: 220 13% 91%;
+    --sidebar-accent: 40 21% 93%;
+    --sidebar-accent-foreground: 223 17% 8%;
+    --sidebar-border: 40 16% 87%;
     --sidebar-ring: 358 96% 33%;
 
-    --font-heading: "Outfit", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --font-body: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-heading: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
     --rainbow-red: 358 96% 33%;
     --rainbow-orange: 24 96% 48%;

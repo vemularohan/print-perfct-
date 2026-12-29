@@ -290,18 +290,18 @@ export function SlidingProductShelf<T>({
             aria-label={`Previous ${label}`}
             onClick={() => moveByCards(-1)}
             disabled={!canScrollBack}
-            className="absolute left-1 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-text shadow-md ring-1 ring-brand-border transition hover:ring-2 hover:ring-brand-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary disabled:pointer-events-none disabled:opacity-0 sm:left-2"
+            className="absolute left-1 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[2px] border border-[#E3DFD7] bg-white/95 text-[#111318] transition-colors hover:border-[#111318] hover:bg-[#111318] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary disabled:pointer-events-none disabled:opacity-0 sm:left-2"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-4 w-4" />
           </button>
           <button
             type="button"
             aria-label={`Next ${label}`}
             onClick={() => moveByCards(1)}
             disabled={!canScrollForward}
-            className="absolute right-1 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-text shadow-md ring-1 ring-brand-border transition hover:ring-2 hover:ring-brand-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary disabled:pointer-events-none disabled:opacity-0 sm:right-2"
+            className="absolute right-1 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[2px] border border-[#E3DFD7] bg-white/95 text-[#111318] transition-colors hover:border-[#111318] hover:bg-[#111318] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary disabled:pointer-events-none disabled:opacity-0 sm:right-2"
           >
-            <ChevronRight className="h-5 w-5" />
+            <ChevronRight className="h-4 w-4" />
           </button>
         </>
       ) : null}

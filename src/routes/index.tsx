@@ -1,25 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  Award,
-  Briefcase,
-  CheckCircle2,
-  Clock3,
-  GraduationCap,
-  Leaf,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Palette,
-  Phone,
-  Printer,
-  Rocket,
-  ShieldCheck,
-  Sparkles,
-  Store,
-  Truck,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { LogoPreviewStudio } from "@/components/logo-preview-studio";
 import { ProductCard } from "@/components/product-card";
@@ -27,7 +8,6 @@ import { ProductImage } from "@/components/product-image";
 import { QuoteRequestForm } from "@/components/quote-request-form";
 import { SlidingProductShelf } from "@/components/sliding-product-shelf";
 import {
-  CATALOG_CATEGORIES,
   PRICED_PRODUCTS,
   formatINR,
   getCatalogProduct,
@@ -45,7 +25,7 @@ import {
 } from "@/data/siteConfig";
 import { getResponsiveImageProps } from "@/lib/images";
 
-const CATEGORY_STRIP = [
+const FILTER_TABS = [
   { slug: "visiting-cards", label: "Visiting Cards" },
   { slug: "clothing-caps-bags", label: "Apparel & Bags" },
   { slug: "drinkware", label: "Drinkware" },
@@ -56,119 +36,52 @@ const CATEGORY_STRIP = [
   { slug: "stamps-ink", label: "Stamps" },
 ] as const satisfies readonly { slug: CatalogCategorySlug; label: string }[];
 
-const FEATURED_SHELVES = [
-  {
-    id: "most-popular",
-    title: "Most Popular Products",
-    subtitle: "Top-ordered custom prints with factory-direct savings.",
-    categoryHref: "#all-products",
-    slugs: [
-      "standard-visiting-cards",
-      "custom-tshirts",
-      "custom-polo-tshirts",
-      "ceramic-coffee-mugs",
-      "custom-water-bottles",
-      "branded-laptop-backpacks",
-      "self-inking-stamps",
-      "custom-branded-diaries",
-    ],
-  },
-  {
-    id: "cards-stationery",
-    title: "Visiting Cards & Office Stationery",
-    subtitle: "Crisp card finishes, diaries, letterheads & folders.",
-    categoryHref: "/category/visiting-cards",
-    slugs: [
-      "standard-visiting-cards",
-      "rounded-corner-visiting-cards",
-      "spot-uv-visiting-cards",
-      "premium-matte-visiting-cards",
-      "nfc-smart-visiting-cards",
-      "letterheads",
-      "envelopes",
-      "personalised-notebooks",
-      "custom-branded-diaries",
-    ],
-  },
-  {
-    id: "apparel-bags",
-    title: "Clothing, Caps & Bags",
-    subtitle: "Custom tees, polos, caps, totes & backpacks.",
-    categoryHref: "/category/clothing-caps-bags",
-    slugs: [
-      "custom-tshirts",
-      "custom-polo-tshirts",
-      "custom-embroidered-dress-shirts",
-      "custom-caps",
-      "custom-tote-bags",
-      "branded-laptop-backpacks",
-      "sublimation-sports-jerseys",
-      "hoodies-sweatshirts",
-    ],
-  },
-  {
-    id: "labels-signs",
-    title: "Labels, Stickers, Signs & Banners",
-    subtitle: "Die-cut stickers, roll labels, decals & roll-up stands.",
-    categoryHref: "/category/labels-stickers",
-    slugs: [
-      "die-cut-stickers",
-      "custom-sheet-labels",
-      "custom-bumper-stickers",
-      "waterproof-bottle-labels",
-      "product-roll-labels",
-      "custom-posters",
-      "flyers",
-      "vinyl-banners",
-      "custom-window-decals",
-      "retractable-roll-up-banners",
-    ],
-  },
-  {
-    id: "gifts-drinkware",
-    title: "Corporate Gifts, Pens & Drinkware",
-    subtitle: "Executive pens, welcome kits, mugs & tumblers.",
-    categoryHref: "/category/corporate-gifts-pens",
-    slugs: [
-      "corporate-onboarding-gift-combos",
-      "custom-ball-pens",
-      "metal-pens",
-      "premium-pen-gift-sets",
-      "single-fold-umbrellas",
-      "ceramic-coffee-mugs",
-      "personalised-photo-mugs",
-      "custom-water-bottles",
-      "custom-stainless-tumblers",
-    ],
-  },
+const MOST_ORDERED_SLUGS = [
+  "standard-visiting-cards",
+  "custom-tshirts",
+  "custom-polo-tshirts",
+  "ceramic-coffee-mugs",
+  "custom-water-bottles",
+  "branded-laptop-backpacks",
+  "self-inking-stamps",
+  "custom-branded-diaries",
 ] as const;
 
-const TRUST_USPS = [
-  { icon: Printer, title: "Modern Print Machines", sub: "DTF, Screen & UV" },
-  { icon: Leaf, title: "Eco-Friendly Inks", sub: "Fade-resistant finish" },
-  { icon: Palette, title: "In-House Design Team", sub: "Artwork check included" },
-  { icon: Award, title: "Every-Order QC", sub: "Inspected before dispatch" },
-  { icon: Truck, title: "Pan-India & GST", sub: "Verified tax invoicing" },
+const FEATURE_TILES = [
+  { slug: "visiting-cards", label: "Visiting Cards", fallbackFrom: "₹160/100" },
+  { slug: "clothing-caps-bags", label: "Custom Apparel", fallbackFrom: "₹249" },
 ] as const;
 
-const VERIFIED_TOP_REVIEWS = TESTIMONIALS.slice(0, 3);
-const COMPACT_GALLERY = GALLERY_ITEMS.slice(0, 6);
+const COMPACT_TILES = [
+  { slug: "drinkware", label: "Drinkware" },
+  { slug: "stationery-diaries", label: "Stationery" },
+  { slug: "corporate-gifts-pens", label: "Gifts & Pens" },
+  { slug: "signs-banners-marketing", label: "Signs & Banners" },
+  { slug: "labels-stickers", label: "Stickers & Labels" },
+  { slug: "stamps-ink", label: "Stamps & Ink" },
+] as const;
+
+const PRINT_HOUSE_PILLARS = [
+  { code: "01", title: "Surya Enterprises (Verified GST)" },
+  { code: "02", title: "50 to 5,000+ Bulk Capacity" },
+  { code: "03", title: "Screen, Digital & Embroidery" },
+  { code: "04", title: "In-House Design Support" },
+] as const;
+
+const VERIFIED_REVIEWS = TESTIMONIALS.slice(0, 3);
+const ARCHIVE_PHOTOS = GALLERY_ITEMS.slice(0, 6);
 
 export const Route = createFileRoute("/")({
   head: () => ({
     links: [{ rel: "canonical", href: "https://www.suriyanprints.com/" }],
     meta: [
-      { title: "Custom Printing & Corporate Gifts in Hyderabad | Suriyan Prints" },
+      { title: "Suriyan Prints — Custom Print House, Hyderabad" },
       {
         name: "description",
         content:
-          "Shop 52 priced custom printing products: visiting cards, t-shirts, polos, mugs, stationery, signage, stickers & stamps. Fast Hyderabad delivery & Pan-India shipping.",
+          "52 priced custom printing products by Surya Enterprises, Hyderabad. Visiting cards, apparel, drinkware, stationery, signage, stickers and stamps.",
       },
-      { property: "og:title", content: "Suriyan Prints | Custom Printing & Corporate Gifts" },
-      {
-        property: "og:description",
-        content: "Direct factory rates on visiting cards, apparel, drinkware, gifts & signage.",
-      },
+      { property: "og:title", content: "Suriyan Prints — Custom Print House, Hyderabad" },
       { property: "og:url", content: "https://www.suriyanprints.com/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -181,68 +94,14 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-function ProductShelfSection({
-  id,
-  title,
-  subtitle,
-  categoryHref,
-  slugs,
-}: {
-  id: string;
-  title: string;
-  subtitle: string;
-  categoryHref: string;
-  slugs: readonly string[];
-}) {
-  const products = slugs
-    .map((slug) => getCatalogProduct(slug))
-    .filter((product) => product !== undefined);
-
-  return (
-    <section
-      id={id}
-      className="border-t border-brand-border/70 bg-white py-7 sm:py-9"
-      aria-labelledby={`${id}-heading`}
-    >
-      <div className="container-page">
-        <div className="mb-4 flex items-end justify-between gap-3">
-          <div>
-            <h2
-              id={`${id}-heading`}
-              className="font-heading text-xl font-black tracking-tight text-brand-text sm:text-2xl"
-            >
-              {title}
-            </h2>
-            <p className="text-xs font-medium text-brand-muted sm:text-sm">{subtitle}</p>
-          </div>
-          <a
-            href={categoryHref}
-            className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-brand-primary hover:underline sm:text-sm"
-          >
-            View all <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-        </div>
-
-        <SlidingProductShelf
-          items={products}
-          getKey={(product) => product.slug}
-          itemClassName="w-[220px] sm:w-[248px] lg:w-[264px]"
-          label={title}
-          slideMode="step"
-          fadeFromClassName="from-white"
-          renderItem={(product, _index, isClone) => (
-            <ProductCard product={product} isClone={isClone} />
-          )}
-        />
-      </div>
-    </section>
-  );
-}
-
 function HomePage() {
   const [activeCategory, setActiveCategory] = useState<"all" | CatalogCategorySlug>("all");
   const [selectedSector, setSelectedSector] =
     useState<(typeof CLIENT_SECTORS)[number]>("Corporate");
+
+  const mostOrdered = MOST_ORDERED_SLUGS.map((slug) => getCatalogProduct(slug)).filter(
+    (product) => product !== undefined,
+  );
 
   const visibleProducts =
     activeCategory === "all"
@@ -255,7 +114,6 @@ function HomePage() {
     name: SITE_CONFIG.brandName,
     legalName: SITE_CONFIG.legalName,
     url: "https://www.suriyanprints.com/",
-    description: SITE_CONFIG.description,
     telephone: SITE_CONFIG.phone,
     email: SITE_CONFIG.email,
     taxID: SITE_CONFIG.gstin,
@@ -277,301 +135,273 @@ function HomePage() {
         {JSON.stringify(localBusinessStructuredData)}
       </script>
 
-      <div className="overflow-x-clip bg-white">
-        {/* 1. 6-CARD SIDEWAYS SLIDING HERO CAROUSEL */}
+      <div className="bg-[#F9F7F3]">
+        {/* 1. FULL-BLEED EDITORIAL SIDEWAYS-SLIDING HERO */}
         <HeroCarousel />
 
-        {/* 2. EXPLORE ALL CATEGORIES — SLIDING STRIP */}
-        <section className="container-page py-5 sm:py-8" aria-labelledby="categories-heading">
-          <div className="mb-3 flex items-end justify-between gap-3">
-            <div>
-              <h2 id="categories-heading" className="font-heading text-lg font-black tracking-tight text-brand-text sm:text-2xl">
-                Explore All Categories
-              </h2>
-              <p className="text-xs font-medium text-brand-muted sm:text-sm">
-                8 print categories. Direct factory pricing.
-              </p>
-            </div>
+        {/* 2. ASYMMETRIC 12-COLUMN SWISS EDITORIAL CATEGORY BENTO */}
+        <section className="container-page py-8 sm:py-10" aria-labelledby="categories-heading">
+          <div className="mb-4 flex items-baseline justify-between gap-4">
+            <h2
+              id="categories-heading"
+              className="font-heading text-2xl font-bold tracking-[-0.025em] text-[#111318] sm:text-3xl"
+            >
+              Shop by Category
+            </h2>
             <a
               href="#all-products"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-brand-primary hover:underline sm:text-sm"
+              className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold uppercase tracking-wide text-brand-primary hover:underline"
             >
               All 52 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
 
-          {/* Mobile 2-col dense grid for instant thumb browsing */}
-          <div className="grid grid-cols-2 gap-2.5 sm:hidden">
-            {CATEGORY_STRIP.map((item) => {
-              const lowest = getCategoryStartingPrice(item.slug);
+          <div className="grid grid-cols-2 gap-[1px] border border-[#E3DFD7] bg-[#E3DFD7] lg:grid-cols-12">
+            {/* 2 Large Feature Tiles */}
+            {FEATURE_TILES.map((tile) => {
+              const lowest = getCategoryStartingPrice(tile.slug);
+              const fromLabel =
+                lowest && lowest.quantity > 1
+                  ? `FROM ${formatINR(lowest.amount)}/${lowest.quantity}`
+                  : lowest
+                    ? `FROM ${formatINR(lowest.amount)}`
+                    : `FROM ${tile.fallbackFrom}`;
+
               return (
                 <a
-                  key={item.slug}
-                  href={`/category/${item.slug}`}
-                  className="group flex flex-col overflow-hidden rounded-xl border border-brand-border bg-white p-2 transition-all duration-200 hover:border-brand-primary/50 hover:shadow-md"
+                  key={tile.slug}
+                  href={`/category/${tile.slug}`}
+                  className="group relative col-span-1 block overflow-hidden bg-white lg:col-span-6"
                 >
-                  <div className="relative overflow-hidden rounded-lg bg-[#F7F7F7]">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden lg:aspect-[16/8]">
                     <ProductImage
-                      slug={item.slug}
-                      name={item.label}
-                      aspectClassName="aspect-[4/3]"
-                      imageClassName="transition-transform duration-200 group-hover:scale-105"
-                      sizes="46vw"
+                      slug={tile.slug}
+                      name={tile.label}
+                      aspectClassName="h-full w-full"
+                      imageClassName="transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+                      sizes="(max-width: 1024px) 50vw, 50vw"
                     />
-                    {lowest ? (
-                      <span className="absolute bottom-1.5 left-1.5 rounded-md bg-brand-accent px-1.5 py-0.5 text-[10px] font-extrabold text-brand-accent-foreground shadow-sm">
-                        From {formatINR(lowest.amount)}
-                      </span>
-                    ) : null}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111318]/80 via-[#111318]/15 to-transparent"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 text-white sm:p-5">
+                      <div>
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-brand-accent sm:text-[11px]">
+                          {fromLabel}
+                        </p>
+                        <h3 className="mt-0.5 font-heading text-base font-bold leading-tight sm:text-2xl">
+                          {tile.label}
+                        </h3>
+                      </div>
+                      <ArrowRight
+                        className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1 sm:h-5 sm:w-5"
+                        aria-hidden="true"
+                      />
+                    </div>
                   </div>
-                  <span className="mt-1.5 truncate text-center text-xs font-bold text-brand-text">
-                    {item.label}
-                  </span>
+                </a>
+              );
+            })}
+
+            {/* 6 Compact Tiles */}
+            {COMPACT_TILES.map((tile) => {
+              const lowest = getCategoryStartingPrice(tile.slug);
+              return (
+                <a
+                  key={tile.slug}
+                  href={`/category/${tile.slug}`}
+                  className="group col-span-1 flex flex-col bg-white lg:col-span-2"
+                >
+                  <div className="overflow-hidden border-b border-[#E3DFD7] bg-white">
+                    <ProductImage
+                      slug={tile.slug}
+                      name={tile.label}
+                      imageClassName="transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+                      sizes="(max-width: 1024px) 50vw, 240px"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 bg-[#F9F7F3] px-3 py-2.5">
+                    <div className="min-w-0">
+                      <h3 className="truncate text-xs font-semibold text-[#111318] group-hover:text-brand-primary sm:text-[13px]">
+                        {tile.label}
+                      </h3>
+                      {lowest ? (
+                        <p className="font-mono text-[10px] font-medium uppercase tracking-wide text-[#5A606B]">
+                          FROM {formatINR(lowest.amount)}
+                        </p>
+                      ) : null}
+                    </div>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 shrink-0 text-[#5A606B] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-brand-primary"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </a>
               );
             })}
           </div>
+        </section>
 
-          {/* Desktop/Tablet sliding category strip */}
-          <div className="hidden sm:block">
+        {/* 3. PRINT PROOF SHEET INTERACTIVE LOGO STUDIO */}
+        <LogoPreviewStudio />
+
+        {/* 4. MOST ORDERED IN HYDERABAD (SLIDING SHELF) */}
+        <section className="border-b border-[#E3DFD7] bg-white py-9 sm:py-11" aria-labelledby="ordered-heading">
+          <div className="container-page">
+            <div className="mb-5 flex items-baseline justify-between gap-4">
+              <h2
+                id="ordered-heading"
+                className="font-heading text-2xl font-bold tracking-[-0.025em] text-[#111318] sm:text-3xl"
+              >
+                Most Ordered in Hyderabad
+              </h2>
+              <a
+                href="#all-products"
+                className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold uppercase tracking-wide text-brand-primary hover:underline"
+              >
+                All 52 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+
             <SlidingProductShelf
-              items={CATEGORY_STRIP}
-              getKey={(item) => item.slug}
-              itemClassName="w-[162px] lg:w-[172px]"
-              label="Explore All Categories"
+              items={mostOrdered}
+              getKey={(product) => product.slug}
+              itemClassName="w-[210px] sm:w-[244px] lg:w-[264px]"
+              label="Most Ordered in Hyderabad"
               slideMode="step"
               fadeFromClassName="from-white"
-              renderItem={(item, _index, isClone) => {
-                const lowest = getCategoryStartingPrice(item.slug);
-                return (
-                  <a
-                    href={`/category/${item.slug}`}
-                    tabIndex={isClone ? -1 : undefined}
-                    aria-hidden={isClone || undefined}
-                    className="group flex h-full flex-col overflow-hidden rounded-xl border border-brand-border bg-white p-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-primary/50 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary"
-                  >
-                    <div className="relative overflow-hidden rounded-lg bg-[#F7F7F7]">
-                      <ProductImage
-                        slug={item.slug}
-                        name={item.label}
-                        aspectClassName="aspect-square"
-                        imageClassName="transition-transform duration-200 ease-out group-hover:scale-105"
-                        sizes="172px"
-                      />
-                      {lowest ? (
-                        <span className="absolute bottom-1.5 left-1.5 rounded-md bg-brand-accent px-2 py-0.5 text-[10px] font-extrabold text-brand-accent-foreground shadow-sm">
-                          From {formatINR(lowest.amount)}
-                        </span>
-                      ) : null}
-                    </div>
-                    <span className="mt-2 truncate text-center text-[13px] font-bold text-brand-text group-hover:text-brand-primary">
-                      {item.label}
-                    </span>
-                  </a>
-                );
-              }}
+              renderItem={(product, _index, isClone) => (
+                <ProductCard product={product} isClone={isClone} />
+              )}
             />
           </div>
         </section>
 
-        {/* 2.5 INTERACTIVE "DROP YOUR LOGO & PLAY" LIVE PREVIEW STUDIO */}
-        <LogoPreviewStudio />
-
-        {/* 2.6 GAMIFIED "BUILD YOUR KIT" MISSION BANNER */}
-        <section className="border-b border-brand-border bg-brand-secondary py-6 text-white sm:py-8" aria-labelledby="kit-banner-heading">
-          <div className="container-page flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-md">
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand-accent px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-brand-accent-foreground">
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
-                Kit Builder
-              </span>
-              <h2 id="kit-banner-heading" className="mt-2 font-heading text-xl font-black tracking-tight text-white sm:text-2xl">
-                Build Your Custom Bundle
-              </h2>
-              <p className="mt-1 text-xs font-medium text-white/75 sm:text-sm">
-                Tap items, track live savings &amp; unlock free perks.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:flex-1 lg:max-w-2xl">
-              {[
-                { id: "welcome", label: "Welcome Kit", icon: Briefcase },
-                { id: "college", label: "College Fest", icon: GraduationCap },
-                { id: "startup", label: "Startup Launch", icon: Rocket },
-                { id: "event", label: "Event & Stall", icon: Store },
-              ].map((mission) => {
-                const Icon = mission.icon;
-                return (
-                  <a
-                    key={mission.id}
-                    href={`/kit-builder?mission=${mission.id}`}
-                    className="group flex flex-col items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-brand-accent hover:bg-white/15"
-                  >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-primary text-white transition-transform group-hover:scale-110">
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span className="text-xs font-extrabold text-white">
-                      {mission.label}
-                    </span>
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* 3. ALL 5 SIDEWAYS SLIDING PRODUCT SHELVES */}
-        {FEATURED_SHELVES.map((shelf) => (
-          <ProductShelfSection
-            key={shelf.id}
-            id={shelf.id}
-            title={shelf.title}
-            subtitle={shelf.subtitle}
-            categoryHref={shelf.categoryHref}
-            slugs={shelf.slugs}
-          />
-        ))}
-
-        {/* 4. INTERACTIVE CATEGORY SHOWCASE — ALL 52 PRICED PRODUCTS */}
+        {/* 5. ALL 52 PRODUCTS RETAIL CATALOG */}
         <section
           id="all-products"
-          className="scroll-mt-40 border-t border-brand-border bg-[#F6F7F9]/60 py-9 sm:py-12"
-          aria-labelledby="catalog-showcase-heading"
+          className="container-page scroll-mt-32 py-10 sm:py-12"
+          aria-labelledby="catalog-heading"
         >
-          <div className="container-page">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 id="catalog-showcase-heading" className="font-heading text-xl font-black tracking-tight text-brand-text sm:text-2xl">
-                  Browse All 52 Products
-                </h2>
-                <p className="text-xs font-medium text-brand-muted sm:text-sm">
-                  Instant category filters. Transparent rates, zero hidden fees.
-                </p>
-              </div>
-              <span className="rounded-full border border-brand-border bg-brand-tint px-3 py-1 text-xs font-extrabold text-brand-primary">
-                Showing {visibleProducts.length} of {PRICED_PRODUCTS.length}
-              </span>
-            </div>
-
-            <div
-              role="tablist"
-              aria-label="Filter products by category"
-              className="no-scrollbar mb-5 flex gap-2 overflow-x-auto pb-1"
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2
+              id="catalog-heading"
+              className="font-heading text-2xl font-bold tracking-[-0.025em] text-[#111318] sm:text-3xl"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeCategory === "all"}
-                onClick={() => setActiveCategory("all")}
-                className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${
-                  activeCategory === "all"
-                    ? "border-brand-primary bg-brand-primary text-white shadow-sm"
-                    : "border-brand-border bg-white text-brand-text hover:border-brand-primary hover:bg-brand-tint hover:text-brand-primary"
-                }`}
-              >
-                All 52
-              </button>
-              {CATEGORY_STRIP.map((cat) => {
-                const count = PRICED_PRODUCTS.filter((p) => p.categorySlug === cat.slug).length;
-                const isSelected = activeCategory === cat.slug;
-                return (
-                  <button
-                    key={cat.slug}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setActiveCategory(cat.slug)}
-                    className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${
-                      isSelected
-                        ? "border-brand-primary bg-brand-primary text-white shadow-sm"
-                        : "border-brand-border bg-white text-brand-text hover:border-brand-primary hover:bg-brand-tint hover:text-brand-primary"
-                    }`}
-                  >
-                    {cat.label} ({count})
-                  </button>
-                );
-              })}
-            </div>
+              Complete Price List
+            </h2>
+            <span className="font-mono text-xs font-semibold uppercase tracking-wide text-[#5A606B]">
+              {visibleProducts.length} / {PRICED_PRODUCTS.length} ITEMS
+            </span>
+          </div>
 
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 lg:gap-4">
-              {visibleProducts.map((product) => (
-                <ProductCard key={product.slug} product={product} />
-              ))}
-            </div>
-
-            {/* Custom Bulk Services Tag Strip */}
-            <div className="mt-8 rounded-2xl border border-brand-border bg-brand-tint-navy p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 className="font-heading text-sm font-black uppercase tracking-wider text-brand-secondary">
-                    Custom Bulk Services
-                  </h3>
-                  <p className="text-xs font-medium text-brand-muted">
-                    50 to 5,000+ units crafted to order.
-                  </p>
-                </div>
-                <a
-                  href={whatsappUrl("Hi Suriyan Prints, I need a quote for a custom bulk service.")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#0D7A3E] px-3 text-xs font-bold text-white hover:bg-[#096030]"
+          {/* Sharp Underline Category Tabs */}
+          <div
+            role="tablist"
+            aria-label="Filter catalog by category"
+            className="no-scrollbar mt-4 flex gap-5 overflow-x-auto border-b border-[#E3DFD7]"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === "all"}
+              onClick={() => setActiveCategory("all")}
+              className={`shrink-0 whitespace-nowrap border-b-2 pb-2.5 text-sm font-medium transition-colors ${
+                activeCategory === "all"
+                  ? "border-brand-primary text-[#111318]"
+                  : "border-transparent text-[#5A606B] hover:text-[#111318]"
+              }`}
+            >
+              All ({PRICED_PRODUCTS.length})
+            </button>
+            {FILTER_TABS.map((tab) => {
+              const count = PRICED_PRODUCTS.filter((p) => p.categorySlug === tab.slug).length;
+              const active = activeCategory === tab.slug;
+              return (
+                <button
+                  key={tab.slug}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveCategory(tab.slug)}
+                  className={`shrink-0 whitespace-nowrap border-b-2 pb-2.5 text-sm font-medium transition-colors ${
+                    active
+                      ? "border-brand-primary text-[#111318]"
+                      : "border-transparent text-[#5A606B] hover:text-[#111318]"
+                  }`}
                 >
-                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  Bulk Quote
+                  {tab.label} ({count})
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-3">
+            {visibleProducts.map((product) => (
+              <ProductCard key={product.slug} product={product} />
+            ))}
+          </div>
+
+          {/* Custom Bulk Services Monospace Index */}
+          <div className="mt-8 border border-[#E3DFD7] bg-white p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E3DFD7] pb-3">
+              <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#111318]">
+                Custom Bulk Production (On Quote)
+              </h3>
+              <a
+                href="/kit-builder"
+                className="font-mono text-[11px] font-semibold uppercase tracking-wide text-brand-primary hover:underline"
+              >
+                Open Kit Builder →
+              </a>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {CUSTOM_BULK_SERVICES.map((service) => (
+                <a
+                  key={service.slug}
+                  href={`/products/${service.slug}`}
+                  className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#E3DFD7] bg-[#F9F7F3] px-3 py-1.5 text-xs font-medium text-[#111318] transition-colors hover:border-[#111318] hover:bg-white"
+                >
+                  {service.label}
+                  <ArrowRight className="h-3 w-3 text-[#5A606B]" aria-hidden="true" />
                 </a>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {CUSTOM_BULK_SERVICES.map((service) => (
-                  <a
-                    key={service.slug}
-                    href={`/products/${service.slug}`}
-                    className="inline-flex items-center gap-1 rounded-full border border-brand-border bg-white px-3 py-1.5 text-xs font-bold text-brand-text transition-colors hover:border-brand-primary hover:bg-brand-tint hover:text-brand-primary"
-                  >
-                    {service.label}
-                    <span aria-hidden="true" className="text-brand-primary">→</span>
-                  </a>
-                ))}
-              </div>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* 5. REAL PRINTS VISUAL GALLERY STRIP */}
-        <section id="gallery" className="border-t border-brand-border bg-white py-8 sm:py-10" aria-labelledby="gallery-heading">
+        {/* 6. PRODUCTION ARCHIVE (REAL HYDERABAD PRINTS) */}
+        <section id="gallery" className="border-t border-[#E3DFD7] bg-white py-10" aria-labelledby="archive-heading">
           <div className="container-page">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 id="gallery-heading" className="font-heading text-xl font-black tracking-tight text-brand-text sm:text-2xl">
-                  Real Prints. Bulk Scale.
-                </h2>
-                <p className="text-xs font-medium text-brand-muted sm:text-sm">
-                  50 to 5,000+ units delivered across Hyderabad.
-                </p>
-              </div>
+            <div className="mb-4 flex items-baseline justify-between gap-4">
+              <h2
+                id="archive-heading"
+                className="font-heading text-2xl font-bold tracking-[-0.025em] text-[#111318]"
+              >
+                Recent Production
+              </h2>
               <a
-                href={whatsappUrl("Hi Suriyan Prints, I need a bulk or event printing quote.")}
+                href={whatsappUrl("Hi Suriyan Prints, I need a bulk production quote.")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-primary px-3.5 text-xs font-extrabold text-white hover:bg-brand-primary-dark"
+                className="font-mono text-xs font-semibold uppercase tracking-wide text-[#0D7A3E] hover:underline"
               >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                WhatsApp Bulk Quote
+                WhatsApp Bulk →
               </a>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              {COMPACT_GALLERY.map((item) => (
-                <figure
-                  key={item.label}
-                  className="overflow-hidden rounded-xl border border-brand-border bg-white"
-                >
+            <div className="grid grid-cols-2 gap-[1px] border border-[#E3DFD7] bg-[#E3DFD7] sm:grid-cols-3 lg:grid-cols-6">
+              {ARCHIVE_PHOTOS.map((item) => (
+                <figure key={item.label} className="bg-white">
                   <img
                     src={item.image}
                     alt={item.alt}
-                    className="aspect-square w-full bg-[#F7F7F7] object-cover transition-transform duration-300 hover:scale-105"
+                    className="aspect-square w-full bg-[#F4F1EA] object-cover"
                     loading="lazy"
                     decoding="async"
                   />
-                  <figcaption className="truncate px-2.5 py-2 text-xs font-bold text-brand-text">
+                  <figcaption className="truncate border-t border-[#E3DFD7] px-2.5 py-2 font-mono text-[10px] font-medium uppercase tracking-wide text-[#111318]">
                     {item.label}
                   </figcaption>
                 </figure>
@@ -580,172 +410,132 @@ function HomePage() {
           </div>
         </section>
 
-        {/* 6. VERIFIED TRUST STRIP */}
-        <section className="container-page space-y-8 border-t border-brand-border py-9 sm:py-11" aria-labelledby="trust-heading">
-          <div>
-            <h2 id="trust-heading" className="mb-4 font-heading text-xl font-black tracking-tight text-brand-text sm:text-2xl">
-              Why Businesses Choose Us
-            </h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {TRUST_USPS.map((usp) => {
-                const Icon = usp.icon;
-                return (
-                  <div
-                    key={usp.title}
-                    className="flex items-start gap-2.5 rounded-xl border border-brand-border bg-white p-3.5 shadow-card"
-                  >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-tint text-brand-primary">
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-extrabold text-brand-text">
-                        {usp.title}
-                      </p>
-                      <p className="truncate text-[11px] font-medium text-brand-muted">
-                        {usp.sub}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
+        {/* 7. AUTHENTIC HYDERABAD PRINT-HOUSE SPEC BAND */}
+        <section className="w-full border-y border-white/10 bg-brand-secondary text-white">
+          <div className="container-page py-8 sm:py-10">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-accent">
+              PRINTED IN GAJULARAMARAM, HYDERABAD • DELIVERED ACROSS INDIA
+            </p>
+            <div className="mt-5 grid divide-y divide-white/15 border-t border-white/15 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+              {PRINT_HOUSE_PILLARS.map((pillar) => (
+                <div key={pillar.code} className="py-4 sm:px-5 lg:first:pl-0">
+                  <span className="font-mono text-[11px] font-semibold text-white/50">
+                    {pillar.code}
+                  </span>
+                  <p className="mt-1 font-heading text-base font-bold text-white">
+                    {pillar.title}
+                  </p>
+                </div>
+              ))}
             </div>
-          </div>
 
-          <div className="rounded-2xl border border-brand-border bg-[#F6F7F9] p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="font-heading text-base font-black text-brand-text sm:text-lg">
-                  Trusted Across Sectors
-                </h3>
-                <p className="text-xs font-medium text-brand-muted">
-                  Serving teams, campuses, hospitals &amp; events.
-                </p>
-              </div>
-              <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
+            {/* Client Roster */}
+            <div className="mt-6 border-t border-white/15 pt-5">
+              <div className="no-scrollbar flex gap-4 overflow-x-auto pb-2 font-mono text-[11px] uppercase tracking-wider">
                 {CLIENT_SECTORS.map((sector) => (
                   <button
                     key={sector}
                     type="button"
                     onClick={() => setSelectedSector(sector)}
-                    className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
+                    className={`shrink-0 whitespace-nowrap border-b pb-1 transition-colors ${
                       selectedSector === sector
-                        ? "border-brand-secondary bg-brand-secondary text-white"
-                        : "border-brand-border bg-white text-brand-text hover:border-brand-secondary"
+                        ? "border-brand-accent text-brand-accent"
+                        : "border-transparent text-white/60 hover:text-white"
                     }`}
                   >
                     {sector}
                   </button>
                 ))}
               </div>
-            </div>
-            <ul className="mt-3 flex flex-wrap gap-2" aria-label={`${selectedSector} clients`}>
-              {CLIENTS[selectedSector].map((client) => (
-                <li
-                  key={client}
-                  className="rounded-lg border border-brand-border bg-white px-3.5 py-2 text-xs font-extrabold text-brand-secondary sm:text-sm"
-                >
-                  {client}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <div className="mb-3 flex items-baseline justify-between gap-2">
-              <h3 className="font-heading text-lg font-black text-brand-text sm:text-xl">
-                Verified 5-Star Reviews
-              </h3>
-              <span className="text-xs font-bold text-brand-muted">Google Customer Feedback</span>
-            </div>
-            <div className="grid gap-3 md:grid-cols-3">
-              {VERIFIED_TOP_REVIEWS.map((review) => (
-                <figure
-                  key={review.name}
-                  className="flex flex-col justify-between rounded-xl border border-brand-border bg-white p-4 shadow-card"
-                >
-                  <div>
-                    <p
-                      className="text-sm font-bold tracking-tight text-brand-accent"
-                      aria-label={`${review.rating} out of 5 stars`}
-                    >
-                      {"★".repeat(review.rating)}
-                      <span className="ml-1.5 text-xs font-bold text-brand-text">5.0</span>
-                    </p>
-                    <blockquote className="mt-2 line-clamp-3 text-sm font-medium leading-relaxed text-brand-muted">
-                      “{review.text}”
-                    </blockquote>
-                  </div>
-                  <figcaption className="mt-3 flex items-center gap-2 border-t border-brand-border pt-2.5 text-xs font-extrabold text-brand-text">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-secondary text-[10px] font-extrabold text-white">
-                      {review.name.charAt(0)}
-                    </span>
-                    {review.name}
-                    <CheckCircle2 className="ml-auto h-3.5 w-3.5 text-[#0D7A3E]" aria-hidden="true" />
-                  </figcaption>
-                </figure>
-              ))}
+              <p className="mt-2 font-mono text-xs uppercase tracking-wide text-white/85">
+                {CLIENTS[selectedSector].join("  ·  ")}
+              </p>
             </div>
           </div>
         </section>
 
-        {/* 7. COMPACT BULK QUOTE CTA */}
-        <section id="quote" className="scroll-mt-40 border-t border-brand-border bg-brand-tint py-9 sm:py-11">
+        {/* 8. 3 VERIFIED HYDERABAD REVIEWS (PRINTED CARD LAYOUT) */}
+        <section className="container-page py-10 sm:py-12" aria-labelledby="reviews-heading">
+          <div className="mb-5 flex items-baseline justify-between gap-4">
+            <h2
+              id="reviews-heading"
+              className="font-heading text-2xl font-bold tracking-[-0.025em] text-[#111318]"
+            >
+              Client Notes
+            </h2>
+            <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#5A606B]">
+              Google Reviews · Hyderabad
+            </span>
+          </div>
+
+          <div className="grid gap-[1px] border border-[#E3DFD7] bg-[#E3DFD7] md:grid-cols-3">
+            {VERIFIED_REVIEWS.map((review) => (
+              <figure key={review.name} className="flex flex-col justify-between bg-white p-5 sm:p-6">
+                <div>
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-brand-primary">
+                    {review.rating}.0 / 5.0
+                  </p>
+                  <blockquote className="mt-3 text-sm leading-relaxed text-[#111318]">
+                    “{review.text}”
+                  </blockquote>
+                </div>
+                <figcaption className="mt-5 border-t border-[#E3DFD7] pt-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#5A606B]">
+                  {review.name}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        {/* 9. BULK ENQUIRY */}
+        <section id="quote" className="scroll-mt-32 border-t border-[#E3DFD7] bg-[#F4F1EA] py-10 sm:py-12">
           <div className="container-page">
-            <div className="mb-5">
-              <h2 className="font-heading text-xl font-black tracking-tight text-brand-text sm:text-2xl">
-                Need a Bulk Quote?
-              </h2>
-              <p className="text-xs font-medium text-brand-muted sm:text-sm">
-                Share specs for fast WhatsApp factory pricing.
-              </p>
-            </div>
-            <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
+            <h2 className="mb-5 font-heading text-2xl font-bold tracking-[-0.025em] text-[#111318] sm:text-3xl">
+              Bulk Order Enquiry
+            </h2>
+            <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:items-start">
               <QuoteRequestForm />
-              <aside className="rounded-2xl border border-brand-border bg-white p-5 shadow-card sm:p-6">
-                <h3 className="font-heading text-lg font-black text-brand-secondary">
-                  {SITE_CONFIG.brandName}
+              <aside className="border border-[#111318] bg-white p-5 sm:p-6">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-primary">
+                  Verified Proprietorship
+                </p>
+                <h3 className="mt-1 font-heading text-xl font-bold text-[#111318]">
+                  {SITE_CONFIG.legalName}
                 </h3>
-                <p className="mt-0.5 text-xs font-bold text-brand-primary">
-                  {SITE_CONFIG.legalName} • Proprietor: {SITE_CONFIG.proprietor}
-                </p>
-                <p className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-[#F6F7F9] px-2.5 py-1 text-xs font-bold text-brand-text">
-                  <ShieldCheck className="h-3.5 w-3.5 text-brand-primary" aria-hidden="true" />
-                  GSTIN: {SITE_CONFIG.gstin}
-                </p>
-                <ul className="mt-4 space-y-3 text-sm text-brand-text">
-                  <li>
-                    <a href={`tel:${SITE_CONFIG.phoneTel}`} className="flex items-center gap-2 font-bold hover:text-brand-primary hover:underline">
-                      <Phone className="h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" />
-                      {SITE_CONFIG.phone}
-                    </a>
-                  </li>
-                  <li>
-                    <a href={`mailto:${SITE_CONFIG.email}`} className="flex items-center gap-2 break-all text-xs font-semibold hover:text-brand-primary hover:underline sm:text-sm">
-                      <Mail className="h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" />
-                      {SITE_CONFIG.email}
-                    </a>
-                  </li>
-                  <li className="flex items-start gap-2 text-xs text-brand-muted sm:text-sm">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" />
-                    <span>{SITE_CONFIG.address}</span>
-                  </li>
-                  <li className="flex items-center gap-2 text-xs text-brand-muted">
-                    <Clock3 className="h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" />
-                    <span>{SITE_CONFIG.businessHours}</span>
-                  </li>
-                </ul>
-                <a
-                  href={whatsappUrl("Hi Suriyan Prints, I have a question about a custom order.")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#0D7A3E] px-4 text-sm font-bold text-white transition-colors hover:bg-[#096030]"
-                >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  Chat on WhatsApp
-                </a>
-                <p className="mt-4 border-t border-brand-border pt-3 text-[11px] font-medium text-brand-muted">
-                  {CATALOG_CATEGORIES.length} categories • {PRICED_PRODUCTS.length} priced products • Pan-India shipping
-                </p>
+                <dl className="mt-4 space-y-3 border-t border-[#E3DFD7] pt-4 font-mono text-xs text-[#111318]">
+                  <div>
+                    <dt className="text-[10px] uppercase tracking-wider text-[#5A606B]">Proprietor</dt>
+                    <dd className="mt-0.5 font-semibold">{SITE_CONFIG.proprietor}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] uppercase tracking-wider text-[#5A606B]">GSTIN</dt>
+                    <dd className="mt-0.5 font-semibold">{SITE_CONFIG.gstin}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] uppercase tracking-wider text-[#5A606B]">Phone / WhatsApp</dt>
+                    <dd className="mt-0.5 font-semibold">
+                      <a href={`tel:${SITE_CONFIG.phoneTel}`} className="hover:text-brand-primary hover:underline">
+                        {SITE_CONFIG.phone}
+                      </a>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] uppercase tracking-wider text-[#5A606B]">Email</dt>
+                    <dd className="mt-0.5 break-all">
+                      <a href={`mailto:${SITE_CONFIG.email}`} className="hover:text-brand-primary hover:underline">
+                        {SITE_CONFIG.email}
+                      </a>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] uppercase tracking-wider text-[#5A606B]">Address</dt>
+                    <dd className="mt-0.5 leading-relaxed text-[#5A606B]">{SITE_CONFIG.address}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] uppercase tracking-wider text-[#5A606B]">Hours</dt>
+                    <dd className="mt-0.5 text-[#5A606B]">{SITE_CONFIG.businessHours}</dd>
+                  </div>
+                </dl>
               </aside>
             </div>
           </div>

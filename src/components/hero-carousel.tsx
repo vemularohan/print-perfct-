@@ -1,390 +1,271 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Droplets,
-  Megaphone,
-  Package,
-  PenTool,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductImage } from "@/components/product-image";
 import { whatsappUrl } from "@/data/site";
-import { SITE_CONFIG } from "@/data/siteConfig";
 import { cn } from "@/lib/utils";
 
 const AUTO_SLIDE_MS = 2500;
 const CLONE_COUNT = 2;
 
-type HeroCardConfig = {
+type HeroSlide = {
   id: string;
-  badge: string;
-  badgeIcon: typeof Sparkles;
+  indexLabel: string;
   title: string;
   isMainHeading?: boolean;
-  subtitle: string;
-  primaryPill: string;
-  secondaryPill: string;
+  specs: readonly string[];
   primaryCta: { label: string; href: string };
   secondaryCta: { label: string; href: string; external?: boolean };
-  images: readonly [
-    { slug: string; name: string; href: string },
-    { slug: string; name: string; href: string },
-    { slug: string; name: string; href: string },
+  mosaic: readonly [
+    { slug: string; name: string },
+    { slug: string; name: string },
+    { slug: string; name: string },
+    { slug: string; name: string },
   ];
-  surfaceClass: string;
-  badgeClass: string;
-  titleClass: string;
-  subtitleClass: string;
-  primaryPillClass: string;
-  secondaryPillClass: string;
-  primaryCtaClass: string;
-  secondaryCtaClass: string;
-  imageBorderClass: string;
+  panelClass: string;
+  eyebrowClass: string;
+  specBorderClass: string;
+  specTextClass: string;
+  primaryBtnClass: string;
+  secondaryBtnClass: string;
 };
 
-const HERO_CARDS: readonly HeroCardConfig[] = [
+const HERO_SLIDES: readonly HeroSlide[] = [
   {
     id: "apparel",
-    badge: "SAVE ~20% VS MARKET",
-    badgeIcon: Sparkles,
-    title: "Custom Apparel. Direct Factory Rates.",
+    indexLabel: "01 / APPAREL & UNIFORMS",
+    title: "Custom T-Shirts & Embroidered Polos",
     isMainHeading: true,
-    subtitle: "T-shirts, polos & uniforms printed sharp in Hyderabad.",
-    primaryPill: "BUY 1 @ ₹335",
-    secondaryPill: "Polos • ₹455",
+    specs: ["T-SHIRTS ₹335", "POLOS ₹455", "CAPS ₹249"],
     primaryCta: { label: "Shop Apparel →", href: "/category/clothing-caps-bags" },
-    secondaryCta: { label: "Kit Builder", href: SITE_CONFIG.designToolPath },
-    images: [
-      { slug: "custom-tshirts", name: "Custom T-Shirts", href: "/products/custom-tshirts" },
-      { slug: "custom-polo-tshirts", name: "Custom Polo T-Shirts", href: "/products/custom-polo-tshirts" },
-      { slug: "custom-caps", name: "Custom Caps", href: "/products/custom-caps" },
+    secondaryCta: { label: "Build a Kit", href: "/kit-builder?mission=welcome" },
+    mosaic: [
+      { slug: "custom-tshirts", name: "Custom T-Shirts" },
+      { slug: "custom-polo-tshirts", name: "Custom Polo T-Shirts" },
+      { slug: "custom-embroidered-dress-shirts", name: "Embroidered Dress Shirts" },
+      { slug: "custom-caps", name: "Custom Caps" },
     ],
-    surfaceClass: "border-[#F2D5D6] bg-brand-tint text-brand-text",
-    badgeClass: "bg-brand-accent text-brand-accent-foreground",
-    titleClass: "text-brand-text",
-    subtitleClass: "text-brand-muted",
-    primaryPillClass: "bg-brand-primary text-white",
-    secondaryPillClass: "border border-brand-primary/25 bg-white text-brand-primary",
-    primaryCtaClass: "bg-brand-primary text-white hover:bg-brand-primary-dark",
-    secondaryCtaClass: "border border-brand-secondary bg-white text-brand-secondary hover:bg-brand-tint-navy",
-    imageBorderClass: "border-white",
+    panelClass: "bg-[#F9F7F3] text-[#111318]",
+    eyebrowClass: "text-brand-primary",
+    specBorderClass: "border-[#D4CFC5]",
+    specTextClass: "text-[#111318]",
+    primaryBtnClass: "bg-brand-primary text-white hover:bg-brand-primary-dark",
+    secondaryBtnClass: "border border-[#111318] text-[#111318] hover:bg-[#111318] hover:text-white",
   },
   {
-    id: "cards-gifts",
-    badge: "GST BILLING INCLUDED",
-    badgeIcon: ShieldCheck,
-    title: "Visiting Cards & Corporate Kits",
-    subtitle: "100 cards, mugs, diaries & custom welcome packs.",
-    primaryPill: "BUY 100 @ ₹160",
-    secondaryPill: "Mugs • ₹225",
-    primaryCta: { label: "Visiting Cards →", href: "/category/visiting-cards" },
-    secondaryCta: { label: "Corporate Gifts", href: "/category/corporate-gifts-pens" },
-    images: [
-      { slug: "standard-visiting-cards", name: "Standard Visiting Cards", href: "/products/standard-visiting-cards" },
-      { slug: "ceramic-coffee-mugs", name: "Ceramic Coffee Mugs", href: "/products/ceramic-coffee-mugs" },
-      { slug: "custom-branded-diaries", name: "Custom Branded Diaries", href: "/products/custom-branded-diaries" },
+    id: "visiting-cards",
+    indexLabel: "02 / VISITING CARDS",
+    title: "Crisp Card Stocks & NFC Smart Cards",
+    specs: ["100 STD ₹160", "SPOT UV ₹465", "NFC ₹799"],
+    primaryCta: { label: "Shop Cards →", href: "/category/visiting-cards" },
+    secondaryCta: { label: "Print Lab", href: "/#proof-sheet" },
+    mosaic: [
+      { slug: "standard-visiting-cards", name: "Standard Visiting Cards" },
+      { slug: "spot-uv-visiting-cards", name: "Spot UV Visiting Cards" },
+      { slug: "nfc-smart-visiting-cards", name: "NFC Smart Visiting Cards" },
+      { slug: "premium-plus-visiting-cards", name: "Premium Plus Visiting Cards" },
     ],
-    surfaceClass: "border-[#0B2D63] bg-brand-secondary text-white",
-    badgeClass: "bg-brand-accent text-brand-accent-foreground",
-    titleClass: "text-white",
-    subtitleClass: "text-white/80",
-    primaryPillClass: "bg-brand-primary text-white",
-    secondaryPillClass: "border border-white/25 bg-white/10 text-white",
-    primaryCtaClass: "bg-brand-primary text-white hover:bg-brand-primary-dark",
-    secondaryCtaClass: "border border-white/35 bg-white/10 text-white hover:bg-white/20",
-    imageBorderClass: "border-white/15",
+    panelClass: "bg-[#031A3E] text-white",
+    eyebrowClass: "text-brand-accent",
+    specBorderClass: "border-white/20",
+    specTextClass: "text-white/90",
+    primaryBtnClass: "bg-brand-primary text-white hover:bg-brand-primary-dark",
+    secondaryBtnClass: "border border-white/40 text-white hover:bg-white hover:text-[#031A3E]",
   },
   {
     id: "drinkware",
-    badge: "LASER ENGRAVED & PRINTED",
-    badgeIcon: Droplets,
-    title: "Custom Mugs, Bottles & Tumblers",
-    subtitle: "Branded sippers, steel flasks & photo mugs for teams.",
-    primaryPill: "Mugs • ₹225",
-    secondaryPill: "Bottles • ₹349",
+    indexLabel: "03 / DRINKWARE",
+    title: "Branded Mugs, Bottles & Tumblers",
+    specs: ["MUGS ₹225", "BOTTLES ₹349", "TUMBLERS ₹679"],
     primaryCta: { label: "Shop Drinkware →", href: "/category/drinkware" },
-    secondaryCta: { label: "Tumblers ₹679", href: "/products/custom-stainless-tumblers" },
-    images: [
-      { slug: "custom-water-bottles", name: "Custom Water Bottles", href: "/products/custom-water-bottles" },
-      { slug: "personalised-photo-mugs", name: "Personalised Photo Mugs", href: "/products/personalised-photo-mugs" },
-      { slug: "custom-stainless-tumblers", name: "Custom Stainless Tumblers", href: "/products/custom-stainless-tumblers" },
+    secondaryCta: { label: "Corporate Gifts", href: "/category/corporate-gifts-pens" },
+    mosaic: [
+      { slug: "custom-water-bottles", name: "Custom Water Bottles" },
+      { slug: "ceramic-coffee-mugs", name: "Ceramic Coffee Mugs" },
+      { slug: "personalised-photo-mugs", name: "Personalised Photo Mugs" },
+      { slug: "custom-stainless-tumblers", name: "Custom Stainless Tumblers" },
     ],
-    surfaceClass: "border-[#F3D999] bg-brand-tint-gold text-brand-secondary",
-    badgeClass: "bg-brand-secondary text-white",
-    titleClass: "text-brand-secondary",
-    subtitleClass: "text-[#4B5563]",
-    primaryPillClass: "bg-brand-primary text-white",
-    secondaryPillClass: "border border-brand-secondary/20 bg-white text-brand-secondary",
-    primaryCtaClass: "bg-brand-primary text-white hover:bg-brand-primary-dark",
-    secondaryCtaClass: "border border-brand-secondary bg-white text-brand-secondary hover:bg-brand-tint-navy",
-    imageBorderClass: "border-white",
+    panelClass: "bg-[#F4F1EA] text-[#031A3E]",
+    eyebrowClass: "text-brand-primary",
+    specBorderClass: "border-[#CFC9BC]",
+    specTextClass: "text-[#031A3E]",
+    primaryBtnClass: "bg-[#031A3E] text-white hover:bg-[#111318]",
+    secondaryBtnClass: "border border-[#031A3E] text-[#031A3E] hover:bg-[#031A3E] hover:text-white",
   },
   {
     id: "signs-stickers",
-    badge: "EVENT & STORE READY",
-    badgeIcon: Megaphone,
+    indexLabel: "04 / SIGNS & STICKERS",
     title: "Banners, Posters & Die-Cut Stickers",
-    subtitle: "Roll-up standees, vinyl banners & custom labels.",
-    primaryPill: "Posters • ₹119",
-    secondaryPill: "Stickers • ₹199",
+    specs: ["POSTERS ₹119", "STICKERS ₹199", "ROLL-UP ₹1,519"],
     primaryCta: { label: "Signs & Banners →", href: "/category/signs-banners-marketing" },
     secondaryCta: { label: "Stickers", href: "/category/labels-stickers" },
-    images: [
-      { slug: "retractable-roll-up-banners", name: "Retractable Roll-up Banners", href: "/products/retractable-roll-up-banners" },
-      { slug: "vinyl-banners", name: "Vinyl Banners", href: "/products/vinyl-banners" },
-      { slug: "die-cut-stickers", name: "Die Cut Stickers", href: "/products/die-cut-stickers" },
+    mosaic: [
+      { slug: "retractable-roll-up-banners", name: "Roll-up Banners" },
+      { slug: "vinyl-banners", name: "Vinyl Banners" },
+      { slug: "die-cut-stickers", name: "Die Cut Stickers" },
+      { slug: "product-roll-labels", name: "Product Roll Labels" },
     ],
-    surfaceClass: "border-[#7E0205] bg-brand-primary text-white",
-    badgeClass: "bg-brand-accent text-brand-accent-foreground",
-    titleClass: "text-white",
-    subtitleClass: "text-white/85",
-    primaryPillClass: "bg-brand-secondary text-white",
-    secondaryPillClass: "border border-white/30 bg-white/15 text-white",
-    primaryCtaClass: "bg-brand-secondary text-white hover:bg-[#0B2D63]",
-    secondaryCtaClass: "border border-white/40 bg-white/10 text-white hover:bg-white/20",
-    imageBorderClass: "border-white/20",
+    panelClass: "bg-[#A30307] text-white",
+    eyebrowClass: "text-brand-accent",
+    specBorderClass: "border-white/25",
+    specTextClass: "text-white",
+    primaryBtnClass: "bg-[#031A3E] text-white hover:bg-[#111318]",
+    secondaryBtnClass: "border border-white/50 text-white hover:bg-white hover:text-[#A30307]",
   },
   {
     id: "stationery-stamps",
-    badge: "OFFICE ESSENTIALS",
-    badgeIcon: PenTool,
-    title: "Diaries, Pens & Custom Stamps",
-    subtitle: "Executive notebooks, metal pens & self-inking stamps.",
-    primaryPill: "Pens • ₹19",
-    secondaryPill: "Stamps • ₹135",
+    indexLabel: "05 / STATIONERY & STAMPS",
+    title: "Branded Diaries, Pens & Office Stamps",
+    specs: ["DIARIES ₹330", "PENS ₹149", "STAMPS ₹135"],
     primaryCta: { label: "Stationery →", href: "/category/stationery-diaries" },
     secondaryCta: { label: "Stamps", href: "/category/stamps-ink" },
-    images: [
-      { slug: "custom-branded-diaries", name: "Custom Branded Diaries", href: "/products/custom-branded-diaries" },
-      { slug: "self-inking-stamps", name: "Self Inking Stamps", href: "/products/self-inking-stamps" },
-      { slug: "metal-pens", name: "Metal Pens", href: "/products/metal-pens" },
+    mosaic: [
+      { slug: "custom-branded-diaries", name: "Custom Branded Diaries" },
+      { slug: "self-inking-stamps", name: "Self Inking Stamps" },
+      { slug: "metal-pens", name: "Metal Pens" },
+      { slug: "letterheads", name: "Letterheads" },
     ],
-    surfaceClass: "border-[#CBD5E1] bg-[#F1F5F9] text-brand-secondary",
-    badgeClass: "bg-brand-accent text-brand-accent-foreground",
-    titleClass: "text-brand-secondary",
-    subtitleClass: "text-[#4B5563]",
-    primaryPillClass: "bg-brand-primary text-white",
-    secondaryPillClass: "border border-brand-secondary/20 bg-white text-brand-secondary",
-    primaryCtaClass: "bg-brand-primary text-white hover:bg-brand-primary-dark",
-    secondaryCtaClass: "border border-brand-secondary bg-white text-brand-secondary hover:bg-brand-tint-navy",
-    imageBorderClass: "border-white",
+    panelClass: "bg-[#FFFFFF] text-[#111318]",
+    eyebrowClass: "text-[#031A3E]",
+    specBorderClass: "border-[#E3DFD7]",
+    specTextClass: "text-[#111318]",
+    primaryBtnClass: "bg-brand-primary text-white hover:bg-brand-primary-dark",
+    secondaryBtnClass: "border border-[#111318] text-[#111318] hover:bg-[#111318] hover:text-white",
   },
   {
     id: "bags-bulk",
-    badge: "50 TO 5,000+ BULK ORDERS",
-    badgeIcon: Package,
-    title: "Backpacks, Totes & Event Drops",
-    subtitle: "Custom laptop bags, fest packs & Pan-India shipping.",
-    primaryPill: "Totes • ₹265",
-    secondaryPill: "Backpacks • ₹1,039",
+    indexLabel: "06 / BAGS & BULK DROPS",
+    title: "Tote Bags, Backpacks & Event Runs",
+    specs: ["TOTES ₹265", "BACKPACKS ₹1,039", "50–5,000+ BULK"],
     primaryCta: { label: "Shop Bags →", href: "/category/clothing-caps-bags" },
     secondaryCta: {
-      label: "Bulk WhatsApp",
-      href: whatsappUrl("Hi Suriyan Prints, I need bulk pricing for bags or event kits."),
+      label: "WhatsApp Bulk",
+      href: whatsappUrl("Hi Suriyan Prints, I need bulk pricing for bags and event runs."),
       external: true,
     },
-    images: [
-      { slug: "branded-laptop-backpacks", name: "Branded Laptop Backpacks", href: "/products/branded-laptop-backpacks" },
-      { slug: "custom-tote-bags", name: "Custom Tote Bags", href: "/products/custom-tote-bags" },
-      { slug: "single-fold-umbrellas", name: "Single Fold Umbrellas", href: "/products/single-fold-umbrellas" },
+    mosaic: [
+      { slug: "branded-laptop-backpacks", name: "Branded Laptop Backpacks" },
+      { slug: "custom-tote-bags", name: "Custom Tote Bags" },
+      { slug: "single-fold-umbrellas", name: "Single Fold Umbrellas" },
+      { slug: "corporate-onboarding-gift-combos", name: "Onboarding Gift Kits" },
     ],
-    surfaceClass: "border-[#F19E0D]/30 bg-[#081226] text-white",
-    badgeClass: "bg-brand-accent text-brand-accent-foreground",
-    titleClass: "text-white",
-    subtitleClass: "text-white/80",
-    primaryPillClass: "bg-brand-primary text-white",
-    secondaryPillClass: "border border-brand-accent/40 bg-brand-accent/15 text-brand-accent",
-    primaryCtaClass: "bg-brand-primary text-white hover:bg-brand-primary-dark",
-    secondaryCtaClass: "bg-[#0D7A3E] text-white hover:bg-[#096030]",
-    imageBorderClass: "border-white/15",
+    panelClass: "bg-[#111318] text-white",
+    eyebrowClass: "text-brand-accent",
+    specBorderClass: "border-white/20",
+    specTextClass: "text-white/90",
+    primaryBtnClass: "bg-brand-primary text-white hover:bg-brand-primary-dark",
+    secondaryBtnClass: "bg-[#0D7A3E] text-white hover:bg-[#096030]",
   },
 ];
 
 const SLIDE_ITEMS = [
-  ...HERO_CARDS.map((card) => ({ card, isClone: false })),
-  ...HERO_CARDS.slice(0, CLONE_COUNT).map((card) => ({ card, isClone: true })),
+  ...HERO_SLIDES.map((slide) => ({ slide, isClone: false })),
+  ...HERO_SLIDES.slice(0, CLONE_COUNT).map((slide) => ({ slide, isClone: true })),
 ];
 
-function HeroBentoCard({
-  card,
+function EditorialPanel({
+  slide,
   isClone,
 }: {
-  card: HeroCardConfig;
+  slide: HeroSlide;
   isClone: boolean;
 }) {
-  const BadgeIcon = card.badgeIcon;
-  const HeadingTag = card.isMainHeading && !isClone ? "h1" : "h2";
+  const HeadingTag = slide.isMainHeading && !isClone ? "h1" : "h2";
 
   return (
     <article
       aria-hidden={isClone || undefined}
       className={cn(
-        "flex h-full min-h-[250px] flex-col justify-between overflow-hidden rounded-2xl border p-4 sm:grid sm:min-h-[300px] sm:grid-cols-[1.15fr_0.85fr] sm:items-center sm:gap-4 sm:p-5 lg:min-h-[320px] lg:gap-5 lg:p-6",
-        card.surfaceClass,
+        "flex h-full flex-col-reverse overflow-hidden border-r border-[#E3DFD7] lg:grid lg:min-h-[380px] lg:grid-cols-[1.08fr_0.92fr]",
+        slide.panelClass,
       )}
     >
-      {/* Top Copy (Mobile) / Left Copy (sm+) */}
-      <div className="flex min-w-0 flex-col justify-center sm:h-full">
-        <span
-          className={cn(
-            "inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide shadow-sm sm:py-1 sm:text-[10.5px]",
-            card.badgeClass,
-          )}
-        >
-          <BadgeIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
-          {card.badge}
-        </span>
-
-        <HeadingTag
-          className={cn(
-            "mt-2 font-heading text-xl font-black leading-[1.12] tracking-tight sm:mt-2.5 sm:text-2xl xl:text-[30px]",
-            card.titleClass,
-          )}
-        >
-          {card.title}
-        </HeadingTag>
-
-        <p
-          className={cn(
-            "mt-1 line-clamp-1 text-xs font-medium sm:mt-1.5 sm:line-clamp-2 sm:text-sm",
-            card.subtitleClass,
-          )}
-        >
-          {card.subtitle}
-        </p>
-
-        <div className="mt-2.5 flex flex-wrap gap-1.5 sm:mt-3">
-          <span
+      {/* Text Block */}
+      <div className="flex flex-1 flex-col justify-between p-4 sm:p-6 lg:p-8 xl:p-10">
+        <div>
+          <p
             className={cn(
-              "rounded-md px-2 py-0.5 text-[11px] font-extrabold tracking-tight sm:px-2.5 sm:py-1 sm:text-xs",
-              card.primaryPillClass,
+              "font-mono text-[10px] font-semibold uppercase tracking-[0.14em] sm:text-[11px]",
+              slide.eyebrowClass,
             )}
           >
-            {card.primaryPill}
-          </span>
-          <span
-            className={cn(
-              "rounded-md px-2 py-0.5 text-[11px] font-bold tracking-tight sm:px-2.5 sm:py-1 sm:text-xs",
-              card.secondaryPillClass,
-            )}
-          >
-            {card.secondaryPill}
-          </span>
+            {slide.indexLabel}
+          </p>
+          <HeadingTag className="mt-2 font-heading text-2xl font-bold leading-[1.05] tracking-[-0.025em] sm:text-3xl xl:text-[38px]">
+            {slide.title}
+          </HeadingTag>
         </div>
 
-        {/* Desktop CTAs (inline inside left column) */}
-        <div className="mt-3.5 hidden flex-nowrap items-center gap-2 sm:flex">
-          <a
-            href={card.primaryCta.href}
-            tabIndex={isClone ? -1 : undefined}
+        <div className="mt-4">
+          <div
             className={cn(
-              "inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-4 text-xs font-extrabold shadow-sm transition-colors duration-200 lg:px-3 xl:px-4 xl:text-sm",
-              card.primaryCtaClass,
+              "flex flex-wrap items-center gap-x-4 gap-y-1 border-y py-2 font-mono text-[10.5px] font-semibold uppercase tracking-wide sm:py-2.5 sm:text-[11px]",
+              slide.specBorderClass,
+              slide.specTextClass,
             )}
           >
-            {card.primaryCta.label}
-          </a>
-          <a
-            href={card.secondaryCta.href}
-            target={card.secondaryCta.external ? "_blank" : undefined}
-            rel={card.secondaryCta.external ? "noopener noreferrer" : undefined}
-            tabIndex={isClone ? -1 : undefined}
-            className={cn(
-              "inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-4 text-xs font-bold transition-colors duration-200 lg:px-3 xl:px-4 xl:text-sm",
-              card.secondaryCtaClass,
-            )}
-          >
-            {card.secondaryCta.label}
-          </a>
+            {slide.specs.map((spec, idx) => (
+              <span key={spec} className="inline-flex items-center gap-4 whitespace-nowrap">
+                {spec}
+                {idx < slide.specs.length - 1 ? (
+                  <span className="opacity-35" aria-hidden="true">|</span>
+                ) : null}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-4 flex flex-nowrap items-center gap-2">
+            <a
+              href={slide.primaryCta.href}
+              tabIndex={isClone ? -1 : undefined}
+              className={cn(
+                "inline-flex h-10 flex-1 items-center justify-center whitespace-nowrap rounded-[4px] px-3 text-xs font-semibold transition-colors duration-200 sm:flex-none sm:px-5 sm:text-sm lg:px-3.5 lg:text-xs xl:px-5 xl:text-sm",
+                slide.primaryBtnClass,
+              )}
+            >
+              {slide.primaryCta.label}
+            </a>
+            <a
+              href={slide.secondaryCta.href}
+              target={slide.secondaryCta.external ? "_blank" : undefined}
+              rel={slide.secondaryCta.external ? "noopener noreferrer" : undefined}
+              tabIndex={isClone ? -1 : undefined}
+              className={cn(
+                "inline-flex h-10 flex-1 items-center justify-center whitespace-nowrap rounded-[4px] px-3 text-xs font-semibold transition-colors duration-200 sm:flex-none sm:px-5 sm:text-sm lg:px-3.5 lg:text-xs xl:px-5 xl:text-sm",
+                slide.secondaryBtnClass,
+              )}
+            >
+              {slide.secondaryCta.label}
+            </a>
+          </div>
         </div>
       </div>
 
-      {/* Middle 3-Photo Strip (Mobile: h-24 compact 1 wide + 2 square; Desktop: 1 top + 2 below) */}
-      <div className="mt-3 grid grid-cols-4 gap-2 sm:mt-0 sm:grid-cols-2">
-        <a
-          href={card.images[0].href}
-          tabIndex={isClone ? -1 : undefined}
-          className={cn(
-            "col-span-2 overflow-hidden rounded-xl border bg-[#F7F7F7] shadow-sm transition-transform duration-200 hover:-translate-y-0.5",
-            card.imageBorderClass,
-          )}
-        >
-          <ProductImage
-            slug={card.images[0].slug}
-            name={card.images[0].name}
-            aspectClassName="h-24 sm:h-auto sm:aspect-[16/9]"
-            loading={isClone ? "lazy" : "eager"}
-            sizes="(max-width: 640px) 44vw, (max-width: 1024px) 38vw, 240px"
-          />
-        </a>
-        <a
-          href={card.images[1].href}
-          tabIndex={isClone ? -1 : undefined}
-          className={cn(
-            "col-span-1 overflow-hidden rounded-xl border bg-[#F7F7F7] shadow-sm transition-transform duration-200 hover:-translate-y-0.5",
-            card.imageBorderClass,
-          )}
-        >
-          <ProductImage
-            slug={card.images[1].slug}
-            name={card.images[1].name}
-            aspectClassName="h-24 sm:h-auto sm:aspect-[4/3]"
-            loading={isClone ? "lazy" : "eager"}
-            sizes="(max-width: 640px) 22vw, 130px"
-          />
-        </a>
-        <a
-          href={card.images[2].href}
-          tabIndex={isClone ? -1 : undefined}
-          className={cn(
-            "col-span-1 overflow-hidden rounded-xl border bg-[#F7F7F7] shadow-sm transition-transform duration-200 hover:-translate-y-0.5",
-            card.imageBorderClass,
-          )}
-        >
-          <ProductImage
-            slug={card.images[2].slug}
-            name={card.images[2].name}
-            aspectClassName="h-24 sm:h-auto sm:aspect-[4/3]"
-            loading={isClone ? "lazy" : "eager"}
-            sizes="(max-width: 640px) 22vw, 130px"
-          />
-        </a>
-      </div>
-
-      {/* Bottom CTAs (Mobile only: 2 equal thumb-friendly buttons side-by-side) */}
-      <div className="mt-3 flex flex-nowrap items-center gap-2 sm:hidden">
-        <a
-          href={card.primaryCta.href}
-          tabIndex={isClone ? -1 : undefined}
-          className={cn(
-            "inline-flex min-h-[40px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2 py-2 text-center text-xs font-extrabold shadow-sm transition-colors duration-200",
-            card.primaryCtaClass,
-          )}
-        >
-          {card.primaryCta.label}
-        </a>
-        <a
-          href={card.secondaryCta.href}
-          target={card.secondaryCta.external ? "_blank" : undefined}
-          rel={card.secondaryCta.external ? "noopener noreferrer" : undefined}
-          tabIndex={isClone ? -1 : undefined}
-          className={cn(
-            "inline-flex min-h-[40px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2 py-2 text-center text-xs font-bold transition-colors duration-200",
-            card.secondaryCtaClass,
-          )}
-        >
-          {card.secondaryCta.label}
-        </a>
+      {/* Full-Bleed Edge-to-Edge Product Mosaic */}
+      <div className="grid h-44 w-full grid-cols-2 grid-rows-1 gap-[2px] bg-[#E3DFD7] sm:h-52 lg:h-full lg:grid-rows-2">
+        {slide.mosaic.map((photo, idx) => (
+          <div
+            key={photo.slug}
+            className={cn(
+              "relative h-full w-full overflow-hidden bg-white",
+              idx >= 2 ? "hidden lg:block" : "block",
+            )}
+          >
+            <ProductImage
+              slug={photo.slug}
+              name={photo.name}
+              aspectClassName="h-full w-full"
+              loading={isClone ? "lazy" : "eager"}
+              sizes="(max-width: 1024px) 44vw, 240px"
+            />
+          </div>
+        ))}
       </div>
     </article>
   );
 }
 
 export function HeroCarousel() {
-  const total = HERO_CARDS.length;
+  const total = HERO_SLIDES.length;
   const [index, setIndex] = useState(0);
   const [animated, setAnimated] = useState(true);
   const [paused, setPaused] = useState(false);
@@ -444,12 +325,6 @@ export function HeroCarousel() {
     setCycle((c) => c + 1);
   }, [index, reducedMotion, total]);
 
-  const goTo = (target: number) => {
-    setAnimated(!reducedMotion);
-    setIndex(target);
-    setCycle((c) => c + 1);
-  };
-
   useEffect(() => {
     if (paused || dragging || reducedMotion) return;
     const timer = window.setInterval(stepNext, AUTO_SLIDE_MS);
@@ -461,19 +336,15 @@ export function HeroCarousel() {
       setAnimated(false);
       setIndex(index - total);
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setAnimated(true);
-        });
+        requestAnimationFrame(() => setAnimated(true));
       });
     }
   };
 
   const activeDot = index % total;
-  // Desktop (lg+): 2 full cards with gap-5 (20px) => step = (100% + 20px) / 2
-  // Mobile (<lg): 88% width card peeking next card with gap-3 (12px) => step = 88% + 12px
   const baseTransform = isDesktop
-    ? `calc(${-index} * ((100% + 20px) / 2) + ${dragOffset}px)`
-    : `calc(${-index} * (88% + 12px) + ${dragOffset}px)`;
+    ? `calc(${-index} * 50% + ${dragOffset}px)`
+    : `calc(${-index} * 88vw + ${dragOffset}px)`;
 
   const finishDrag = (pointerId: number, target: HTMLDivElement) => {
     const drag = dragStartRef.current;
@@ -498,161 +369,115 @@ export function HeroCarousel() {
 
   return (
     <section
-      className="container-page pt-3 sm:pt-4"
+      className="relative w-full overflow-x-hidden border-b border-[#E3DFD7] bg-[#F9F7F3]"
       aria-roledescription="carousel"
-      aria-label="Featured Suriyan Prints categories"
+      aria-label="Featured printing sections"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => {
+        if (!dragStartRef.current) setPaused(false);
+      }}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setPaused(false);
+        }
+      }}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+      onTouchCancel={() => setPaused(false)}
     >
       <div
-        className="group/hero relative"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => {
-          if (!dragStartRef.current) setPaused(false);
+        className={cn("select-none overflow-x-hidden", dragging ? "cursor-grabbing" : "cursor-grab")}
+        onClickCapture={(event) => {
+          if (!suppressClickRef.current) return;
+          event.preventDefault();
+          event.stopPropagation();
+          suppressClickRef.current = false;
         }}
-        onFocusCapture={() => setPaused(true)}
-        onBlurCapture={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-            setPaused(false);
+        onPointerDown={(event) => {
+          if (event.pointerType === "mouse" && event.button !== 0) return;
+          dragStartRef.current = {
+            pointerId: event.pointerId,
+            x: event.clientX,
+            moved: false,
+          };
+        }}
+        onPointerMove={(event) => {
+          const drag = dragStartRef.current;
+          if (!drag || drag.pointerId !== event.pointerId) return;
+          const delta = event.clientX - drag.x;
+          if (Math.abs(delta) > 6 && !drag.moved) {
+            drag.moved = true;
+            setDragging(true);
+            event.currentTarget.setPointerCapture(event.pointerId);
           }
+          if (drag.moved) setDragOffset(delta);
         }}
-        onTouchStart={() => setPaused(true)}
-        onTouchEnd={() => setPaused(false)}
-        onTouchCancel={() => setPaused(false)}
+        onPointerUp={(event) => finishDrag(event.pointerId, event.currentTarget)}
+        onPointerCancel={(event) => finishDrag(event.pointerId, event.currentTarget)}
       >
-        {/* Sliding Viewport */}
         <div
-          className={cn(
-            "overflow-x-hidden rounded-2xl select-none",
-            dragging ? "cursor-grabbing" : "cursor-grab",
-          )}
-          onClickCapture={(event) => {
-            if (!suppressClickRef.current) return;
-            event.preventDefault();
-            event.stopPropagation();
-            suppressClickRef.current = false;
+          onTransitionEnd={handleTransitionEnd}
+          style={{
+            transform: `translate3d(${baseTransform}, 0, 0)`,
+            transition:
+              dragging || !animated
+                ? "none"
+                : "transform 380ms cubic-bezier(0.25, 1, 0.5, 1)",
           }}
-          onPointerDown={(event) => {
-            if (event.pointerType === "mouse" && event.button !== 0) return;
-            dragStartRef.current = {
-              pointerId: event.pointerId,
-              x: event.clientX,
-              moved: false,
-            };
-          }}
-          onPointerMove={(event) => {
-            const drag = dragStartRef.current;
-            if (!drag || drag.pointerId !== event.pointerId) return;
-            const delta = event.clientX - drag.x;
-            if (Math.abs(delta) > 6 && !drag.moved) {
-              drag.moved = true;
-              setDragging(true);
-              event.currentTarget.setPointerCapture(event.pointerId);
-            }
-            if (drag.moved) {
-              setDragOffset(delta);
-            }
-          }}
-          onPointerUp={(event) => finishDrag(event.pointerId, event.currentTarget)}
-          onPointerCancel={(event) => finishDrag(event.pointerId, event.currentTarget)}
+          className="flex items-stretch"
         >
-          <div
-            onTransitionEnd={handleTransitionEnd}
-            style={{
-              transform: `translate3d(${baseTransform}, 0, 0)`,
-              transition:
-                dragging || !animated
-                  ? "none"
-                  : "transform 380ms cubic-bezier(0.25, 1, 0.5, 1)",
-            }}
-            className="flex items-stretch gap-3 lg:gap-5"
-          >
-            {SLIDE_ITEMS.map(({ card, isClone }, slideIdx) => (
-              <div
-                key={`${card.id}-${isClone ? "clone" : "main"}-${slideIdx}`}
-                className="w-[88%] shrink-0 lg:w-[calc((100%-20px)/2)]"
-              >
-                <HeroBentoCard card={card} isClone={isClone} />
-              </div>
-            ))}
+          {SLIDE_ITEMS.map(({ slide, isClone }, slideIdx) => (
+            <div
+              key={`${slide.id}-${isClone ? "clone" : "main"}-${slideIdx}`}
+              className="w-[88vw] shrink-0 lg:w-1/2"
+            >
+              <EditorialPanel slide={slide} isClone={isClone} />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Bottom Hairline Controls Bar: Progress + Square Desktop Arrows */}
+      <div className="flex h-9 items-center justify-between border-t border-[#E3DFD7] bg-white px-3 sm:px-5 lg:px-8">
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-[11px] font-semibold tabular-nums text-[#111318]">
+            0{activeDot + 1} / 0{total}
+          </span>
+          <div className="relative h-[2px] w-28 overflow-hidden bg-[#E3DFD7] sm:w-44">
+            <span
+              key={`${cycle}-${activeDot}`}
+              style={{
+                animationPlayState:
+                  paused || dragging || reducedMotion ? "paused" : "running",
+                transform: reducedMotion ? "scaleX(1)" : undefined,
+              }}
+              className={cn(
+                "absolute inset-0 bg-brand-primary",
+                !reducedMotion ? "animate-hero-pill-progress" : "",
+              )}
+            />
           </div>
         </div>
 
-        {/* Desktop Glass Arrows Inside Corners (Hidden on Mobile) */}
-        <button
-          type="button"
-          onClick={stepPrev}
-          aria-label="Previous hero card"
-          className="absolute left-2 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-brand-text shadow-md ring-1 ring-brand-border/80 backdrop-blur transition-all duration-200 hover:scale-105 hover:bg-white hover:ring-2 hover:ring-brand-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary md:flex"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-        <button
-          type="button"
-          onClick={stepNext}
-          aria-label="Next hero card"
-          className="absolute right-2 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-brand-text shadow-md ring-1 ring-brand-border/80 backdrop-blur transition-all duration-200 hover:scale-105 hover:bg-white hover:ring-2 hover:ring-brand-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary md:flex"
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
-      </div>
-
-      {/* Centered Animated Pill Indicators (synced 2500ms) */}
-      <div
-        className="mt-2.5 flex items-center justify-center gap-2"
-        role="tablist"
-        aria-label="Hero slide indicators"
-      >
-        {HERO_CARDS.map((card, dotIdx) => {
-          const active = dotIdx === activeDot;
-          return (
-            <button
-              key={card.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-label={`Show ${card.title}`}
-              onClick={() => goTo(dotIdx)}
-              className={cn(
-                "relative h-2 overflow-hidden rounded-full transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary",
-                active ? "w-10 bg-brand-primary/20" : "w-2 bg-brand-border hover:bg-brand-primary/50",
-              )}
-            >
-              {active ? (
-                <span
-                  key={`${cycle}-${activeDot}`}
-                  style={{
-                    animationPlayState:
-                      paused || dragging || reducedMotion ? "paused" : "running",
-                    transform: reducedMotion ? "scaleX(1)" : undefined,
-                  }}
-                  className={cn(
-                    "absolute inset-0 rounded-full bg-brand-primary",
-                    !reducedMotion ? "animate-hero-pill-progress" : "",
-                  )}
-                />
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Compact Trust Strip (2x2 on Mobile, 4-col on sm+) */}
-      <div className="mt-2.5 grid grid-cols-2 gap-2 rounded-xl border border-brand-border bg-[#F6F7F9] p-2.5 text-[11px] font-bold text-brand-text sm:grid-cols-4 sm:px-4 sm:py-2.5 sm:text-xs">
-        <span className="flex items-center justify-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 shrink-0 text-brand-primary" aria-hidden="true" />
-          <span className="truncate">Save ~20%</span>
-        </span>
-        <span className="flex items-center justify-center gap-1.5">
-          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-brand-primary" aria-hidden="true" />
-          <span className="truncate">Fast Hyderabad Delivery</span>
-        </span>
-        <span className="flex items-center justify-center gap-1.5">
-          <Package className="h-3.5 w-3.5 shrink-0 text-brand-primary" aria-hidden="true" />
-          <span className="truncate">Pan-India Courier</span>
-        </span>
-        <span className="flex items-center justify-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-brand-primary" aria-hidden="true" />
-          <span className="truncate">GST Tax Invoice</span>
-        </span>
+        <div className="hidden items-center gap-1 md:flex">
+          <button
+            type="button"
+            onClick={stepPrev}
+            aria-label="Previous slide"
+            className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-[#E3DFD7] bg-white text-[#111318] transition-colors hover:border-[#111318] hover:bg-[#111318] hover:text-white"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={stepNext}
+            aria-label="Next slide"
+            className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-[#E3DFD7] bg-white text-[#111318] transition-colors hover:border-[#111318] hover:bg-[#111318] hover:text-white"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
       </div>
     </section>
   );

@@ -33,7 +33,7 @@ export function QuoteRequestForm({ defaultProduct }: Props) {
   return (
     <form
       onSubmit={submit}
-      className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-7"
+      className="space-y-4 rounded-[4px] border border-[#E3DFD7] bg-white p-5 sm:p-6"
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-semibold">
@@ -134,7 +134,7 @@ export function QuoteRequestForm({ defaultProduct }: Props) {
       </label>
       <button
         type="submit"
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-primary px-5 py-3 font-semibold text-brand-primary-foreground hover:bg-brand-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[4px] bg-brand-primary px-5 font-mono text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-primary-dark"
       >
         Prepare WhatsApp enquiry
         <ArrowRight className="h-4 w-4" />

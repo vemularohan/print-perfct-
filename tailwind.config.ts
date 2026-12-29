@@ -14,12 +14,23 @@ export default {
       },
     },
     fontFamily: {
-      heading: ['Outfit', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      heading: ['"Bricolage Grotesque"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       body: ['"DM Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       sans: ['"DM Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
     },
     extend: {
       colors: {
+        paper: {
+          DEFAULT: "#F9F7F3",
+          proof: "#F4F1EA",
+          line: "#E3DFD7",
+          card: "#E5E2DC",
+        },
+        ink: {
+          DEFAULT: "#111318",
+          muted: "#5A606B",
+        },
         brand: {
           primary: {
             DEFAULT: "rgb(var(--brand-primary-rgb) / <alpha-value>)",
