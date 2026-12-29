@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
   Coffee,
@@ -30,6 +30,7 @@ type ProductImageProps = {
   name: string;
   className?: string;
   imageClassName?: string;
+  aspectClassName?: string;
   loading?: "eager" | "lazy";
   sizes?: string;
 };
@@ -39,10 +40,12 @@ export function ProductImage({
   name,
   className = "",
   imageClassName = "",
+  aspectClassName = "aspect-[4/3]",
   loading = "lazy",
-  sizes = "(max-width: 640px) 76vw, (max-width: 1024px) 42vw, 264px",
+  sizes = "(max-width: 640px) 76vw, (max-width: 1024px) 248px, 264px",
 }: ProductImageProps) {
   const image = getProductImage(slug) ?? getCategoryImage(slug);
+  const imgRef = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(!image?.url);
   const Icon = image
@@ -51,24 +54,40 @@ export function ProductImage({
   const responsiveProps = image ? getResponsiveImageProps(image.url) : { src: "" };
 
   useEffect(() => {
-    setLoaded(false);
-    setFailed(!image?.url);
+    if (!image?.url) {
+      setLoaded(false);
+      setFailed(true);
+      return;
+    }
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) {
+      setLoaded(true);
+      setFailed(false);
+    } else {
+      setLoaded(false);
+      setFailed(false);
+    }
   }, [image?.url]);
 
   return (
-    <div className={`relative aspect-[4/3] w-full overflow-hidden bg-[#F7F7F7] ${className}`}>
+    <div
+      className={`relative ${aspectClassName} w-full overflow-hidden bg-[#F7F7F7] ${className}`}
+    >
       {!loaded && !failed ? (
         <div aria-hidden="true" className="absolute inset-0 animate-pulse bg-gray-200" />
       ) : null}
       {failed ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-brand-tint px-4 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-primary/20">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-primary/10 ring-1 ring-brand-primary/20">
             <Icon className="h-6 w-6 text-brand-primary" aria-hidden="true" />
           </span>
-          <span className="line-clamp-2 text-sm font-semibold text-brand-text">{name}</span>
+          <span className="line-clamp-2 text-xs font-bold leading-snug text-brand-text sm:text-sm">
+            {name}
+          </span>
         </div>
       ) : (
         <img
+          ref={imgRef}
           {...responsiveProps}
           alt={image?.alt ?? name}
           onLoad={() => setLoaded(true)}

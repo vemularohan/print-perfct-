@@ -32,9 +32,66 @@ export const SITE_CONFIG = {
   description:
     "Custom T-shirt printing, apparel, corporate gifts, and promotional merchandise in Hyderabad.",
   announcement:
-    "Save ~20% vs Market Rates | Fast Hyderabad & Pan-India Delivery | GST Billing Available (GSTIN: 36BOZPV6383R1Z7) | Bulk Orders: 50 to 5,000+ Units",
-  designToolPath: "/logomaker",
+    "Save ~20% vs Market Rates • Fast Hyderabad & Pan-India Delivery • GST Billing • +91 96766 62304",
+  designToolPath: "/kit-builder",
 } as const;
+
+export const REWARD_TIERS = [
+  {
+    id: "design-check",
+    threshold: 1500,
+    shortLabel: "₹1.5k",
+    label: "Free Design Check",
+    perk: "Pro artwork & alignment check included",
+  },
+  {
+    id: "hyderabad-delivery",
+    threshold: 3000,
+    shortLabel: "₹3k",
+    label: "Free Hyderabad Delivery",
+    perk: "Zero delivery charges across Hyderabad",
+  },
+  {
+    id: "priority-bulk",
+    threshold: 10000,
+    shortLabel: "₹10k",
+    label: "Priority Bulk Pricing & Express Dispatch",
+    perk: "VIP bulk rate review + priority queue",
+  },
+] as const;
+
+export const LOGO_SWATCHES = [
+  { id: "white", label: "White", hex: "#FFFFFF", border: "#D1D5DB", textOnSurface: "#111827" },
+  { id: "black", label: "Black", hex: "#18181B", border: "#18181B", textOnSurface: "#FFFFFF" },
+  { id: "navy", label: "Navy", hex: "#031A3E", border: "#031A3E", textOnSurface: "#FFFFFF" },
+  { id: "red", label: "Red", hex: "#C80102", border: "#C80102", textOnSurface: "#FFFFFF" },
+  { id: "brand", label: "Brand Crimson", hex: "#A30307", border: "#A30307", textOnSurface: "#FFFFFF" },
+] as const;
+
+export type SwatchId = (typeof LOGO_SWATCHES)[number]["id"];
+
+export type LogoPresetId = "tech-startup" | "college-fest" | "cafe-studio" | "sports-team";
+
+export const LOGO_PRESETS: readonly {
+  id: LogoPresetId;
+  label: string;
+  tagline: string;
+}[] = [
+  { id: "tech-startup", label: "Tech Startup", tagline: "BYTEFLOW" },
+  { id: "college-fest", label: "College Fest", tagline: "TARANG '26" },
+  { id: "cafe-studio", label: "Cafe & Studio", tagline: "BEAN & INK" },
+  { id: "sports-team", label: "Sports Team", tagline: "DECCAN XI" },
+];
+
+export const CUSTOM_BULK_SERVICES = [
+  { label: "Sublimation Sports Jerseys", slug: "sublimation-sports-jerseys" },
+  { label: "Hoodies", slug: "hoodies-sweatshirts" },
+  { label: "Chef Coats & Aprons", slug: "chef-coats-aprons" },
+  { label: "PVC ID Cards & Lanyards", slug: "pvc-id-cards-lanyards" },
+  { label: "Printed Paper Bags", slug: "eco-friendly-printed-paper-bags" },
+  { label: "Onboarding Welcome Kits", slug: "corporate-onboarding-gift-combos" },
+  { label: "Wood Carving & Laser Engraving", slug: "wood-carving-laser-engraving" },
+] as const;
 
 export const CORE_BENEFITS = [
   "State-of-the-art printing equipment",

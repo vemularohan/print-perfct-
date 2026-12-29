@@ -1,13 +1,19 @@
-import { useEffect, useState } from "react";
-import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, Trophy } from "lucide-react";
+import { toast } from "sonner";
 import { formatINR } from "@/data/catalog";
 import { getProduct } from "@/data/products";
+import { whatsappUrl } from "@/data/site";
+import { REWARD_TIERS } from "@/data/siteConfig";
 import {
   getCartLinePricing,
+  getCartTotals,
   loadCart,
   saveCart,
   type CartLine,
 } from "@/lib/cart";
+import { fireConfettiBurst, getHighestTierIndex, getRewardProgress } from "@/lib/celebrate";
+import { ProductImage } from "@/components/product-image";
 import {
   Sheet,
   SheetContent,
@@ -15,6 +21,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 
 type Props = {
   open: boolean;
@@ -23,9 +30,15 @@ type Props = {
 
 export function QuoteCartDrawer({ open, onOpenChange }: Props) {
   const [lines, setLines] = useState<CartLine[]>([]);
+  const prevTierRef = useRef<number>(-1);
 
   useEffect(() => {
-    const update = () => setLines(loadCart());
+    const update = () => {
+      const next = loadCart();
+      setLines(next);
+      const nextTier = getHighestTierIndex(getCartTotals(next).subtotal);
+      prevTierRef.current = nextTier;
+    };
     update();
     window.addEventListener("storage", update);
     window.addEventListener("suriyan-cart-change", update);
@@ -35,28 +48,38 @@ export function QuoteCartDrawer({ open, onOpenChange }: Props) {
     };
   }, []);
 
-  const removeLine = (line: CartLine) => {
-    const next = lines.filter((item) => item !== line);
+  const persistAndCelebrate = (next: CartLine[]) => {
+    const prevTier = prevTierRef.current;
+    const nextTier = getHighestTierIndex(getCartTotals(next).subtotal);
     setLines(next);
     saveCart(next);
+    prevTierRef.current = nextTier;
+    if (nextTier > prevTier && nextTier >= 0) {
+      fireConfettiBurst();
+      toast.success(`Unlocked: ${REWARD_TIERS[nextTier].label}!`);
+    }
+  };
+
+  const removeLine = (line: CartLine) => {
+    persistAndCelebrate(lines.filter((item) => item !== line));
   };
 
   const changeQuantity = (line: CartLine, change: number) => {
     const product = getProduct(line.slug);
     if (!product) return;
-    const next = lines.map((item) =>
-      item === line
-        ? {
-            ...item,
-            qty: Math.max(
-              product.minQty,
-              item.qty + change * product.quantityStep,
-            ),
-          }
-        : item,
+    persistAndCelebrate(
+      lines.map((item) =>
+        item === line
+          ? {
+              ...item,
+              qty: Math.max(
+                product.minQty,
+                item.qty + change * product.quantityStep,
+              ),
+            }
+          : item,
+      ),
     );
-    setLines(next);
-    saveCart(next);
   };
 
   const items = lines.flatMap((line) => {
@@ -65,100 +88,163 @@ export function QuoteCartDrawer({ open, onOpenChange }: Props) {
       ? [{ line, product, pricing: getCartLinePricing(line) }]
       : [];
   });
-  const itemCount = items.reduce((total, item) => total + item.line.qty, 0);
-  const pricedSubtotal = items.reduce(
-    (total, item) => total + (item.pricing?.amount ?? 0),
-    0,
-  );
-  const quoteOnlyCount = items.filter((item) => item.pricing === null).length;
+
+  const totals = getCartTotals(lines);
+  const progress = getRewardProgress(totals.subtotal);
+
+  const checkoutWhatsAppMessage = [
+    "Hi Suriyan Prints, I'd like to checkout / request a GST invoice for:",
+    "",
+    ...items.flatMap(({ line, product, pricing }) => [
+      `- ${product.name} × ${line.qty} pcs${pricing ? ` = ${formatINR(pricing.amount)}` : " (Quote)"}`,
+      ...(line.customisation ? [`  Note: ${line.customisation}`] : []),
+      ...(line.artworkName ? [`  Artwork: ${line.artworkName}`] : []),
+    ]),
+    "",
+    `Subtotal: ${formatINR(totals.subtotal)}`,
+    `Total Saved vs Market Rates: ${formatINR(totals.savings)}`,
+    progress.currentTier ? `Unlocked Reward: ${progress.currentTier.label}` : "",
+    "Please confirm GST invoice & Hyderabad / courier delivery timeline.",
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex h-full w-[min(100vw,420px)] flex-col gap-0 overflow-y-auto p-0 sm:max-w-md">
-        <SheetHeader className="border-b border-border p-6 pr-14 text-left">
-          <SheetTitle>Your quote list</SheetTitle>
-          <SheetDescription>
-            {itemCount
-              ? `${itemCount} ${itemCount === 1 ? "item" : "items"} saved for an enquiry.`
-              : "Add products to prepare a quote enquiry."}
+      <SheetContent className="flex h-full w-[min(100vw,430px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-md">
+        <SheetHeader className="border-b border-brand-border p-5 pr-14 text-left">
+          <SheetTitle className="font-heading text-xl font-black text-brand-secondary">
+            Your Cart ({totals.itemCount})
+          </SheetTitle>
+          <SheetDescription className="text-xs">
+            {totals.itemCount
+              ? "Review quantities & unlock bulk rewards."
+              : "Add products to prepare your GST quote & order."}
           </SheetDescription>
+
+          {/* Live Tier Unlock Progress Bar */}
+          <div className="mt-3 rounded-xl border border-brand-border bg-brand-tint p-3">
+            <div className="flex items-center justify-between gap-2 text-xs font-extrabold">
+              <span className="inline-flex items-center gap-1.5 text-brand-primary">
+                <Trophy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {progress.nextTier
+                  ? `Add ${formatINR(progress.remaining)} more for ${progress.nextTier.label}!`
+                  : "All Reward Tiers Unlocked!"}
+              </span>
+              <span className="shrink-0 tabular-nums text-brand-secondary">
+                {progress.percent}%
+              </span>
+            </div>
+
+            <div className="relative mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white ring-1 ring-brand-border">
+              <div
+                className="h-full rounded-full bg-brand-primary transition-all duration-500 ease-out"
+                style={{ width: `${progress.percent}%` }}
+              />
+            </div>
+
+            <div className="mt-2 grid grid-cols-3 gap-1 text-center">
+              {REWARD_TIERS.map((tier) => {
+                const unlocked = totals.subtotal >= tier.threshold;
+                return (
+                  <span
+                    key={tier.id}
+                    className={cn(
+                      "rounded-md px-1 py-0.5 text-[10px] font-bold leading-tight",
+                      unlocked
+                        ? "bg-brand-accent text-brand-accent-foreground"
+                        : "bg-white text-brand-muted ring-1 ring-brand-border",
+                    )}
+                  >
+                    {unlocked ? "✓ " : ""}
+                    {tier.shortLabel}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
         </SheetHeader>
 
         {items.length ? (
-          <ul className="flex-1 divide-y divide-border overflow-y-auto px-6">
-            {items.map(({ line, product, pricing }) => (
+          <ul className="flex-1 divide-y divide-brand-border overflow-y-auto px-5">
+            {items.map(({ line, product, pricing }, index) => (
               <li
-                key={`${line.slug}-${line.materialType ?? ""}-${line.printMethod ?? ""}-${line.artworkName ?? ""}-${line.customisation ?? ""}-${Boolean(line.embroidery)}`}
-                className="flex gap-3 py-5"
+                key={`${line.slug}-${line.materialType ?? ""}-${line.printMethod ?? ""}-${line.artworkName ?? ""}-${line.customisation ?? ""}-${index}`}
+                className="flex gap-3 py-4"
               >
-                <img
-                  src={product.image}
-                  alt=""
-                  className="h-16 w-16 shrink-0 rounded-lg bg-muted object-cover"
-                  loading="lazy"
-                />
+                <div className="h-16 w-20 shrink-0 overflow-hidden rounded-lg border border-brand-border bg-[#F6F7F9]">
+                  <ProductImage
+                    slug={product.slug}
+                    name={product.name}
+                    sizes="80px"
+                  />
+                </div>
                 <div className="min-w-0 flex-1">
                   <a
                     href={`/products/${product.slug}`}
-                    className="font-semibold hover:text-primary"
+                    className="line-clamp-1 text-sm font-bold text-brand-text hover:text-brand-primary"
                     onClick={() => onOpenChange(false)}
                   >
                     {product.name}
                   </a>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Quantity: {line.qty} pcs
-                    {line.materialType ? ` · ${line.materialType}` : ""}
+                  <p className="mt-0.5 text-[11px] text-brand-muted">
+                    {line.qty} pcs
+                    {line.printMethod ? ` • ${line.printMethod}` : ""}
                   </p>
-                  {line.printMethod ? (
-                    <p className="text-sm text-muted-foreground">
-                      {line.printMethod}
+                  {line.customisation ? (
+                    <p className="mt-0.5 truncate text-[11px] font-medium text-brand-secondary">
+                      {line.customisation}
                     </p>
                   ) : null}
                   {line.artworkName ? (
-                    <p className="mt-1 break-all text-xs text-muted-foreground">
-                      Artwork: {line.artworkName}
+                    <p className="mt-0.5 truncate text-[11px] text-brand-muted">
+                      File: {line.artworkName}
                     </p>
                   ) : null}
-                  {pricing ? (
-                    <p className="mt-1 text-sm font-bold">
-                      {formatINR(pricing.amount)}
-                      <span className="ml-1 text-xs font-normal text-muted-foreground">
-                        estimated
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <div className="inline-flex h-8 items-center rounded-md border border-brand-border bg-white">
+                      <button
+                        type="button"
+                        onClick={() => changeQuantity(line, -1)}
+                        disabled={line.qty <= product.minQty}
+                        aria-label={`Decrease ${product.name} quantity`}
+                        className="flex h-8 w-8 items-center justify-center rounded-l-md hover:bg-brand-tint disabled:opacity-40"
+                      >
+                        <Minus className="h-3 w-3" />
+                      </button>
+                      <span className="min-w-9 px-1 text-center text-xs font-bold tabular-nums">
+                        {line.qty}
                       </span>
-                    </p>
-                  ) : (
-                    <p className="mt-1 text-sm font-semibold text-muted-foreground">
-                      Price on request
-                    </p>
-                  )}
-                  <div className="mt-2 inline-flex min-h-9 items-center rounded-md border border-border">
-                    <button
-                      type="button"
-                      onClick={() => changeQuantity(line, -1)}
-                      disabled={line.qty <= product.minQty}
-                      aria-label={`Decrease ${product.name} quantity`}
-                      className="flex h-9 w-9 items-center justify-center rounded-l-md hover:bg-muted disabled:opacity-40"
-                    >
-                      <Minus className="h-3.5 w-3.5" />
-                    </button>
-                    <span className="min-w-10 px-2 text-center text-xs">
-                      {line.qty}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => changeQuantity(line, 1)}
-                      aria-label={`Increase ${product.name} quantity`}
-                      className="flex h-9 w-9 items-center justify-center rounded-r-md hover:bg-muted"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => changeQuantity(line, 1)}
+                        aria-label={`Increase ${product.name} quantity`}
+                        className="flex h-8 w-8 items-center justify-center rounded-r-md hover:bg-brand-tint"
+                      >
+                        <Plus className="h-3 w-3" />
+                      </button>
+                    </div>
+                    {pricing ? (
+                      <div className="text-right leading-tight">
+                        <span className="block text-sm font-extrabold text-brand-primary">
+                          {formatINR(pricing.amount)}
+                        </span>
+                        <del className="text-[10px] text-brand-muted">
+                          {formatINR(pricing.marketPrice)}
+                        </del>
+                      </div>
+                    ) : (
+                      <span className="text-xs font-semibold text-brand-muted">
+                        Quote
+                      </span>
+                    )}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => removeLine(line)}
-                  className="self-start rounded p-2 text-muted-foreground hover:bg-muted hover:text-destructive focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                  aria-label={`Remove ${product.name} from quote list`}
+                  className="self-start rounded-md p-1.5 text-brand-muted hover:bg-brand-tint hover:text-destructive"
+                  aria-label={`Remove ${product.name} from cart`}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -167,40 +253,54 @@ export function QuoteCartDrawer({ open, onOpenChange }: Props) {
           </ul>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-            <ShoppingBag className="mb-4 h-10 w-10 text-muted-foreground" />
-            <p className="font-semibold">Your quote list is empty</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Browse products and add the items you want to ask about.
+            <ShoppingBag className="mb-3 h-10 w-10 text-brand-muted" />
+            <p className="font-bold text-brand-text">Your cart is empty</p>
+            <p className="mt-1 text-xs text-brand-muted">
+              Try the Live Logo Studio or build a custom kit to unlock perks.
             </p>
           </div>
         )}
 
-        <div className="border-t border-border p-6">
+        <div className="space-y-2.5 border-t border-brand-border bg-white p-5">
           {items.length ? (
-            <div className="mb-4 text-sm">
-              {pricedSubtotal > 0 ? (
-                <p className="flex justify-between gap-3 font-bold">
-                  <span>Estimated subtotal</span>
-                  <span>{formatINR(pricedSubtotal)}</span>
-                </p>
-              ) : (
-                <p className="font-bold">Pricing confirmed in your quote</p>
-              )}
-              <p className="mt-1 text-xs text-muted-foreground">
-                {quoteOnlyCount
-                  ? `${quoteOnlyCount} quote-only ${quoteOnlyCount === 1 ? "item is" : "items are"} excluded. GST is confirmed in your quote.`
-                  : "GST and delivery are confirmed in your quote."}
-              </p>
-            </div>
-          ) : null}
-          <a
-            href={items.length ? "/cart" : "/products"}
-            onClick={() => onOpenChange(false)}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-center font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            {items.length ? "Review quote list" : "Browse products"}
-            <ArrowRight className="h-4 w-4" />
-          </a>
+            <>
+              <div className="flex items-baseline justify-between text-sm">
+                <span className="font-bold text-brand-text">Estimated Subtotal</span>
+                <span className="font-heading text-xl font-black text-brand-secondary">
+                  {formatINR(totals.subtotal)}
+                </span>
+              </div>
+              {totals.savings > 0 ? (
+                <div className="rounded-lg bg-brand-accent/25 px-3 py-2 text-center text-xs font-extrabold text-brand-text">
+                  Total You Save: {formatINR(totals.savings)} vs Market Rates
+                </div>
+              ) : null}
+              <a
+                href={whatsappUrl(checkoutWhatsAppMessage)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0D7A3E] px-4 text-center text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-[#096030] sm:text-sm"
+              >
+                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Checkout / GST Invoice via WhatsApp
+              </a>
+              <a
+                href="/cart"
+                onClick={() => onOpenChange(false)}
+                className="block text-center text-xs font-bold text-brand-primary hover:underline"
+              >
+                Open full cart page →
+              </a>
+            </>
+          ) : (
+            <a
+              href="/kit-builder"
+              onClick={() => onOpenChange(false)}
+              className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-brand-primary px-4 text-sm font-extrabold text-white hover:bg-brand-primary-dark"
+            >
+              Launch Kit Builder
+            </a>
+          )}
         </div>
       </SheetContent>
     </Sheet>

@@ -10,6 +10,7 @@ type SlidingProductShelfProps<T> = {
   itemClassName: string;
   label: string;
   slideMode?: SlideMode;
+  fadeFromClassName?: string;
 };
 
 type DragState = {
@@ -26,6 +27,7 @@ export function SlidingProductShelf<T>({
   itemClassName,
   label,
   slideMode = "step",
+  fadeFromClassName = "from-white",
 }: SlidingProductShelfProps<T>) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -130,7 +132,7 @@ export function SlidingProductShelf<T>({
           behavior: "smooth",
         });
       }
-    }, 3500);
+    }, 2500);
     return () => window.clearInterval(interval);
   }, [inView, items.length, paused, reducedMotion, slideMode]);
 
@@ -144,11 +146,14 @@ export function SlidingProductShelf<T>({
     const itemStep = first && next ? next.offsetLeft - first.offsetLeft : 0;
     const maxScroll = viewport.scrollWidth - viewport.clientWidth;
     if (!itemStep || maxScroll <= 1) return;
-    let target = viewport.scrollLeft + direction * itemStep * 2;
-    if (direction > 0 && viewport.scrollLeft >= maxScroll - 2) target = 0;
-    if (direction < 0 && viewport.scrollLeft <= 1) target = maxScroll;
+    const visibleCards = Math.max(1, Math.floor(viewport.clientWidth / itemStep));
+    const stepCards = Math.min(3, Math.max(2, visibleCards - 1));
+    const target = Math.max(
+      0,
+      Math.min(viewport.scrollLeft + direction * itemStep * stepCards, maxScroll),
+    );
     viewport.scrollTo({
-      left: Math.max(0, Math.min(target, maxScroll)),
+      left: target,
       behavior: reducedMotion ? "auto" : "smooth",
     });
   };
@@ -176,7 +181,7 @@ export function SlidingProductShelf<T>({
       role="region"
       aria-label={label}
       aria-roledescription="carousel"
-      className="group relative"
+      className="group/shelf relative"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => {
         if (!dragRef.current) setPaused(false);
@@ -187,6 +192,9 @@ export function SlidingProductShelf<T>({
           setPaused(false);
         }
       }}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+      onTouchCancel={() => setPaused(false)}
       onClickCapture={(event) => {
         if (!suppressClickRef.current) return;
         event.preventDefault();
@@ -198,7 +206,7 @@ export function SlidingProductShelf<T>({
     >
       <div
         ref={viewportRef}
-        className={`no-scrollbar overflow-x-auto ${slideMode === "step" ? "snap-x snap-mandatory" : ""} ${dragging ? "cursor-grabbing" : "cursor-grab"} select-none`}
+        className={`no-scrollbar overflow-x-auto pb-2 pt-1 ${slideMode === "step" ? "snap-x snap-mandatory" : ""} ${dragging ? "cursor-grabbing" : "cursor-grab"} select-none`}
         onPointerDown={(event) => {
           setPaused(true);
           if (event.pointerType !== "mouse") return;
@@ -246,16 +254,17 @@ export function SlidingProductShelf<T>({
             <div
               key={isClone ? "cloned-shelf" : "shelf"}
               aria-hidden={isClone || undefined}
-              className={`flex shrink-0 gap-4 ${slideMode === "marquee" ? "pr-4" : ""}`}
+              className={`flex shrink-0 items-stretch gap-4 ${slideMode === "marquee" ? "pr-4" : ""}`}
             >
               {items.map((item, itemIndex) => (
                 <div
                   key={`${getKey(item, itemIndex)}-${isClone ? "clone" : "item"}`}
-                  className={`${itemClassName} shrink-0 snap-start transition-[transform,opacity] duration-500 ease-out ${inView || reducedMotion ? "translate-x-0 opacity-100" : "translate-x-12 opacity-0"} motion-reduce:transform-none motion-reduce:opacity-100`}
+                  className={`${itemClassName} flex shrink-0 snap-start flex-col transition-[transform,opacity] duration-200 ease-out ${inView || reducedMotion ? "translate-x-0 opacity-100" : "translate-x-12 opacity-0"} motion-reduce:transform-none motion-reduce:opacity-100`}
                   style={{
-                    transitionDelay: inView && !reducedMotion
-                      ? `${Math.min(itemIndex * 60, 420)}ms`
-                      : "0ms",
+                    transitionDelay:
+                      inView && !reducedMotion
+                        ? `${Math.min(itemIndex * 60, 420)}ms`
+                        : "0ms",
                   }}
                 >
                   {renderItem(item, itemIndex, isClone)}
@@ -266,22 +275,22 @@ export function SlidingProductShelf<T>({
         </div>
       </div>
 
-      {hasOverflow ? (
+      {hasOverflow && slideMode === "step" ? (
         <>
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-background to-transparent transition-opacity ${canScrollBack ? "opacity-100" : "opacity-0"}`}
+            className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r ${fadeFromClassName} to-transparent transition-opacity duration-200 ${canScrollBack ? "opacity-100" : "opacity-0"}`}
           />
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-background to-transparent transition-opacity ${canScrollForward ? "opacity-100" : "opacity-0"}`}
+            className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l ${fadeFromClassName} to-transparent transition-opacity duration-200 ${canScrollForward ? "opacity-100" : "opacity-0"}`}
           />
           <button
             type="button"
             aria-label={`Previous ${label}`}
             onClick={() => moveByCards(-1)}
             disabled={!canScrollBack}
-            className="absolute left-1 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-text shadow-md ring-1 ring-brand-border transition hover:ring-2 hover:ring-brand-primary disabled:cursor-not-allowed disabled:opacity-40 sm:left-2"
+            className="absolute left-1 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-text shadow-md ring-1 ring-brand-border transition hover:ring-2 hover:ring-brand-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary disabled:pointer-events-none disabled:opacity-0 sm:left-2"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -290,7 +299,7 @@ export function SlidingProductShelf<T>({
             aria-label={`Next ${label}`}
             onClick={() => moveByCards(1)}
             disabled={!canScrollForward}
-            className="absolute right-1 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-text shadow-md ring-1 ring-brand-border transition hover:ring-2 hover:ring-brand-primary disabled:cursor-not-allowed disabled:opacity-40 sm:right-2"
+            className="absolute right-1 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-text shadow-md ring-1 ring-brand-border transition hover:ring-2 hover:ring-brand-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary disabled:pointer-events-none disabled:opacity-0 sm:right-2"
           >
             <ChevronRight className="h-5 w-5" />
           </button>

@@ -2,11 +2,21 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   ChevronRight,
+  Eye,
+  Image as ImageIcon,
   Minus,
   MessageCircle,
   Plus,
+  Sparkles,
+  Upload,
 } from "lucide-react";
+import { toast } from "sonner";
+import {
+  MockupGraphic,
+  type MockupKind,
+} from "@/components/logo-preview-studio";
 import { ProductCard } from "@/components/product-card";
+import { ProductImage } from "@/components/product-image";
 import { QuoteCartDrawer } from "@/components/quote-cart-drawer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -20,10 +30,18 @@ import {
   searchCatalog,
   type CatalogProduct,
 } from "@/data/catalog";
-import { SITE_CONFIG } from "@/data/siteConfig";
-import { addCartLine } from "@/lib/cart";
-import { getResponsiveImageProps } from "@/lib/images";
+import {
+  LOGO_PRESETS,
+  LOGO_SWATCHES,
+  REWARD_TIERS,
+  SITE_CONFIG,
+  type LogoPresetId,
+  type SwatchId,
+} from "@/data/siteConfig";
+import { addCartLines, getCartTotals, loadCart } from "@/lib/cart";
+import { fireConfettiBurst, getHighestTierIndex } from "@/lib/celebrate";
 import { whatsappUrl } from "@/data/site";
+import { cn } from "@/lib/utils";
 
 type ProductsPageProps = {
   query?: string;
@@ -235,9 +253,29 @@ export function CategoryPage({ categorySlug }: { categorySlug: string }) {
   );
 }
 
+function resolveMockupKind(product: CatalogProduct): MockupKind {
+  if (product.slug.includes("polo")) return "polo";
+  if (product.categorySlug === "clothing-caps-bags") return "tshirt";
+  if (product.slug.includes("bottle") || product.slug.includes("tumbler")) return "bottle";
+  if (product.categorySlug === "drinkware") return "mug";
+  if (product.categorySlug === "visiting-cards") return "card";
+  return "diary";
+}
+
+function getQuickQtyPills(product: CatalogProduct): number[] {
+  const step = product.quantityStep;
+  if (step === 100) return [100, 200, 500, 1000];
+  if (step === 1000) return [1000, 2000, 5000];
+  if (step > 1) return [step, step * 2, step * 5, step * 10];
+  return [1, 10, 25, 50, 100];
+}
+
 export function ProductPage({ product }: { product: CatalogProduct }) {
   const category = getCatalogCategory(product.categorySlug);
   const related = getRelatedCatalogProducts(product.slug);
+  const mockupKind = resolveMockupKind(product);
+  const qtyPills = getQuickQtyPills(product);
+
   const productStructuredData = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -259,23 +297,31 @@ export function ProductPage({ product }: { product: CatalogProduct }) {
         }
       : undefined,
   };
+
+  const [viewMode, setViewMode] = useState<"photo" | "preview">("photo");
+  const [swatchId, setSwatchId] = useState<SwatchId>("navy");
+  const [presetId, setPresetId] = useState<LogoPresetId>("tech-startup");
+  const [uploadedLogoUrl, setUploadedLogoUrl] = useState<string | null>(null);
   const [quantityText, setQuantityText] = useState(String(product.minQty));
   const [materialType, setMaterialType] = useState(product.options.materialTypes[0] ?? "");
   const [printMethod, setPrintMethod] = useState(product.options.printMethods[0] ?? "");
   const [customisation, setCustomisation] = useState("");
   const [artworkName, setArtworkName] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
-  const [activeDetailsTab, setActiveDetailsTab] = useState("overview");
+  const [activeDetailsTab, setActiveDetailsTab] = useState("specs");
 
   useEffect(() => {
+    setViewMode("photo");
+    setUploadedLogoUrl(null);
     setQuantityText(String(product.minQty));
     setMaterialType(product.options.materialTypes[0] ?? "");
     setPrintMethod(product.options.printMethods[0] ?? "");
     setCustomisation("");
     setArtworkName("");
-    setActiveDetailsTab("overview");
+    setActiveDetailsTab("specs");
   }, [product]);
 
+  const swatch = LOGO_SWATCHES.find((item) => item.id === swatchId) ?? LOGO_SWATCHES[2];
   const quantity = Number(quantityText);
   const quantityValid =
     Number.isSafeInteger(quantity) &&
@@ -293,6 +339,22 @@ export function ProductPage({ product }: { product: CatalogProduct }) {
     ? getProductPrice(product, product.price.quantity)
     : null;
 
+  const handleArtworkFile = (file?: File | null) => {
+    if (!file) return;
+    setArtworkName(file.name);
+    if (/^image\/(png|jpeg|jpg|svg\+xml|webp)$/i.test(file.type)) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          setUploadedLogoUrl(reader.result);
+          setViewMode("preview");
+          toast.success(`Live preview updated with "${file.name}"!`);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const adjustQuantity = (change: number) => {
     const current = Number(quantityText);
     const base = Number.isSafeInteger(current) ? current : product.minQty;
@@ -303,29 +365,44 @@ export function ProductPage({ product }: { product: CatalogProduct }) {
 
   const addToQuote = () => {
     if (quantityError) return;
-    addCartLine({
-      slug: product.slug,
-      qty: quantity,
-      materialType,
-      printMethod,
-      artworkName: artworkName || undefined,
-      customisation: customisation.trim() || undefined,
-    });
+    const prevSubtotal = getCartTotals(loadCart()).subtotal;
+    const prevTier = getHighestTierIndex(prevSubtotal);
+
+    const next = addCartLines([
+      {
+        slug: product.slug,
+        qty: quantity,
+        materialType,
+        printMethod,
+        artworkName: artworkName || undefined,
+        customisation:
+          customisation.trim() ||
+          (viewMode === "preview" ? `Color: ${swatch.label}` : undefined),
+      },
+    ]);
+
+    const nextSubtotal = getCartTotals(next).subtotal;
+    const nextTier = getHighestTierIndex(nextSubtotal);
+
+    if (nextTier > prevTier && nextTier >= 0) {
+      fireConfettiBurst();
+      toast.success(`Added & unlocked ${REWARD_TIERS[nextTier].label}!`);
+    } else {
+      toast.success(`${product.name} (${quantity} pcs) added to cart!`);
+    }
     setCartOpen(true);
   };
 
   const enquiryMessage = [
     `Hi Suriyan Prints, I'm interested in ${product.name}.`,
     `Quantity: ${quantityValid ? `${quantity} pcs` : quantityText}`,
-    product.price
-      ? `Our price: ${formatINR(product.price.amount)} per ${product.price.quantity} ${product.price.quantity === 1 ? "piece" : "pieces"}`
-      : "Price: Please provide a quote",
-    pricing ? `Estimated total: ${formatINR(pricing.amount)}` : "",
+    pricing ? `Estimated total: ${formatINR(pricing.amount)}` : "Price: Please quote",
+    pricing ? `You Save: ${formatINR(pricing.savings)} vs Market Rates` : "",
     materialType ? `Material/type: ${materialType}` : "",
     printMethod ? `Print method: ${printMethod}` : "",
-    artworkName ? `Artwork filename: ${artworkName} (I will share the file in WhatsApp)` : "",
-    customisation.trim() ? `Requirements: ${customisation.trim()}` : "",
-    "Please confirm available options, GST, and delivery details.",
+    viewMode === "preview" ? `Preferred color: ${swatch.label}` : "",
+    artworkName ? `Artwork file: ${artworkName}` : "",
+    customisation.trim() ? `Notes: ${customisation.trim()}` : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -335,290 +412,379 @@ export function ProductPage({ product }: { product: CatalogProduct }) {
       <script type="application/ld+json">
         {JSON.stringify(productStructuredData)}
       </script>
-      <div>
-      <div className="container-page py-5 text-sm text-muted-foreground">
-        <a href="/" className="hover:text-primary">Home</a>
-        <ChevronRight className="mx-1 inline h-3.5 w-3.5" aria-hidden="true" />
-        <a href="/products" className="hover:text-primary">Products</a>
-        {category ? (
-          <>
-            <ChevronRight className="mx-1 inline h-3.5 w-3.5" aria-hidden="true" />
-            <a href={`/category/${category.slug}`} className="hover:text-primary">
-              {category.name}
-            </a>
-          </>
-        ) : null}
-        <ChevronRight className="mx-1 inline h-3.5 w-3.5" aria-hidden="true" />
-        <span aria-current="page" className="text-foreground">{product.name}</span>
-      </div>
-
-      <section className="container-page grid gap-8 pb-12 md:pb-16 lg:grid-cols-2 lg:gap-12">
-        <div className="h-fit overflow-hidden rounded-xl border border-border bg-brand-product-image">
-          <img
-            {...getResponsiveImageProps(product.image)}
-            alt={product.name}
-            className="aspect-square w-full object-cover"
-            loading="eager"
-            decoding="async"
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            width="900"
-            height="900"
-          />
-          {product.isPlaceholderImage ? (
-            <p className="px-4 py-2 text-sm text-muted-foreground">
-              Product photography is being prepared; ask us about this item.
-            </p>
+      <div className="bg-white">
+        <div className="container-page py-4 text-xs font-medium text-brand-muted sm:text-sm">
+          <a href="/" className="hover:text-brand-primary">Home</a>
+          <ChevronRight className="mx-1 inline h-3.5 w-3.5" aria-hidden="true" />
+          <a href="/products" className="hover:text-brand-primary">Products</a>
+          {category ? (
+            <>
+              <ChevronRight className="mx-1 inline h-3.5 w-3.5" aria-hidden="true" />
+              <a href={`/category/${category.slug}`} className="hover:text-brand-primary">
+                {category.name}
+              </a>
+            </>
           ) : null}
+          <ChevronRight className="mx-1 inline h-3.5 w-3.5" aria-hidden="true" />
+          <span aria-current="page" className="font-bold text-brand-text">{product.name}</span>
         </div>
 
-        <div>
-          {category ? (
-            <a href={`/category/${category.slug}`} className="text-sm font-semibold text-primary hover:underline">
-              {category.name}
-            </a>
-          ) : null}
-          <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">
-            {product.name}
-          </h1>
-          <p className="mt-4 leading-7 text-muted-foreground">
-            {product.shortDescription}
-          </p>
-          {product.price && packagePricing ? (
-            <div className="mt-5 rounded-xl border border-brand-border bg-brand-tint p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-brand-muted">
-                Our price
-              </p>
-              <p className="mt-1 text-2xl font-black text-brand-text">
-                {formatINR(product.price.amount)}
-                <span className="ml-1 text-sm font-semibold text-brand-muted">
-                  / {product.price.quantity} {product.price.quantity === 1 ? "pc" : "pcs"}
-                </span>
-              </p>
-              <p className="mt-2 inline-flex rounded-md bg-brand-primary px-3 py-1.5 text-sm font-extrabold text-brand-primary-foreground">
-                BUY {product.price.quantity} @ {formatINR(product.price.amount)}
-              </p>
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-brand-muted">Market Price</span>
-                <del className="font-semibold text-brand-muted">
-                  {formatINR(product.price.marketPrice)}
-                </del>
-                <span className="rounded-full bg-brand-accent px-2.5 py-1 text-xs font-extrabold text-brand-accent-foreground">
-                  {packagePricing.discountPercent}% OFF
-                </span>
-              </div>
-              <p className="mt-1 text-sm font-bold text-brand-text">
-                You save {formatINR(packagePricing.savings)} per pack
-              </p>
+        <section className="container-page grid gap-6 pb-10 lg:grid-cols-2 lg:gap-10">
+          {/* LEFT: Showcase with Studio Photo + Interactive Live Logo Preview */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setViewMode("photo")}
+                className={cn(
+                  "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition-colors",
+                  viewMode === "photo"
+                    ? "border-brand-secondary bg-brand-secondary text-white"
+                    : "border-brand-border bg-white text-brand-text hover:bg-brand-tint",
+                )}
+              >
+                <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                Studio Photo
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("preview")}
+                className={cn(
+                  "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition-colors",
+                  viewMode === "preview"
+                    ? "border-brand-primary bg-brand-primary text-white"
+                    : "border-brand-border bg-white text-brand-text hover:bg-brand-tint",
+                )}
+              >
+                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                Live Logo Preview
+              </button>
             </div>
-          ) : (
-            <div className="mt-5 rounded-xl border border-brand-border bg-[#F7F7F7] p-4">
-              <p className="font-bold text-brand-text">Custom quote</p>
-              <p className="mt-1 text-sm text-brand-muted">
-                Ask us to confirm available options, pricing, and delivery.
-              </p>
-            </div>
-          )}
 
-          <div className="mt-6 space-y-5 rounded-xl border border-border bg-card p-5 sm:p-6">
-            <label className="block text-sm font-semibold">
-              Quantity (pieces)
-              <div className="mt-1.5 flex min-h-11 items-center rounded-lg border border-input bg-background">
-                <button
-                  type="button"
-                  onClick={() => adjustQuantity(-1)}
-                  disabled={quantity <= product.minQty}
-                  aria-label={`Decrease ${product.name} quantity`}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-l-lg hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <Minus className="h-4 w-4" />
-                </button>
-                <input
-                  type="number"
-                  min={product.minQty}
-                  step={product.quantityStep}
-                  inputMode="numeric"
-                  value={quantityText}
-                  onChange={(event) => setQuantityText(event.target.value)}
-                  className="min-w-0 flex-1 bg-transparent px-2 py-2 text-center font-normal outline-none"
-                  aria-describedby={
-                    quantityError
-                      ? "quantity-guidance quantity-error"
-                      : "quantity-guidance"
-                  }
+            <div className="relative overflow-hidden rounded-2xl border border-brand-border bg-[#F7F7F7] shadow-card">
+              {viewMode === "photo" ? (
+                <ProductImage
+                  slug={product.slug}
+                  name={product.name}
+                  aspectClassName="aspect-square"
+                  loading="eager"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                 />
-                <button
-                  type="button"
-                  onClick={() => adjustQuantity(1)}
-                  aria-label={`Increase ${product.name} quantity`}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-r-lg hover:bg-muted"
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
+              ) : (
+                <MockupGraphic
+                  kind={mockupKind}
+                  colorHex={swatch.hex}
+                  uploadedUrl={uploadedLogoUrl}
+                  presetId={presetId}
+                  className="aspect-square"
+                />
+              )}
+              {packagePricing ? (
+                <span className="absolute left-3 top-3 rounded-full bg-brand-accent px-3 py-1 text-xs font-extrabold text-brand-accent-foreground shadow-sm">
+                  Save ~{packagePricing.discountPercent}%
+                </span>
+              ) : null}
+            </div>
+
+            {/* Interactive Swatches & Presets */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-border bg-[#F6F7F9] p-3">
+              <div className="flex items-center gap-1.5">
+                <span className="mr-1 text-[11px] font-bold uppercase tracking-wider text-brand-muted">
+                  Finish:
+                </span>
+                {LOGO_SWATCHES.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-label={`Preview ${item.label}`}
+                    onClick={() => {
+                      setSwatchId(item.id);
+                      setViewMode("preview");
+                    }}
+                    style={{ backgroundColor: item.hex, borderColor: item.border }}
+                    className={cn(
+                      "h-6 w-6 rounded-full border-2 transition-transform hover:scale-110",
+                      viewMode === "preview" && swatchId === item.id
+                        ? "ring-2 ring-brand-primary ring-offset-2"
+                        : "",
+                    )}
+                  />
+                ))}
               </div>
-            </label>
-            <p id="quantity-guidance" className="text-xs leading-5 text-muted-foreground">
-              {product.price
-                ? `Pricing is per ${product.price.quantity} ${product.price.quantity === 1 ? "piece" : "pieces"}; adjust quantity in increments of ${product.quantityStep}.`
-                : "Enter the quantity you need. The team will confirm production availability and pricing."}
-            </p>
-            {quantityError ? (
-              <p id="quantity-error" role="alert" className="text-sm font-medium text-destructive">
-                {quantityError}
-              </p>
-            ) : null}
-            {product.price ? (
-              <div aria-live="polite" className="rounded-lg bg-[#F7F7F7] p-3 text-sm">
-                <span className="text-muted-foreground">Estimated total: </span>
-                <strong>
-                  {pricing ? formatINR(pricing.amount) : "Enter a valid quantity"}
-                </strong>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Market-price comparison for this quantity:{" "}
-                  {pricing ? formatINR(pricing.marketPrice) : "—"}
+              <div className="flex flex-wrap gap-1">
+                {LOGO_PRESETS.slice(0, 3).map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => {
+                      setUploadedLogoUrl(null);
+                      setPresetId(preset.id);
+                      setViewMode("preview");
+                    }}
+                    className={cn(
+                      "rounded-full border px-2.5 py-1 text-[10px] font-bold transition-colors",
+                      viewMode === "preview" && !uploadedLogoUrl && presetId === preset.id
+                        ? "border-brand-primary bg-brand-primary text-white"
+                        : "border-brand-border bg-white text-brand-text hover:border-brand-primary",
+                    )}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT: Bold Pricing, Quantity Pills, Dropzone & CTAs */}
+          <div className="space-y-4">
+            <div>
+              {category ? (
+                <a href={`/category/${category.slug}`} className="text-xs font-bold uppercase tracking-wider text-brand-primary hover:underline">
+                  {category.name}
+                </a>
+              ) : null}
+              <h1 className="mt-1 font-heading text-2xl font-black tracking-tight text-brand-text sm:text-3xl">
+                {product.name}
+              </h1>
+            </div>
+
+            {product.price && packagePricing ? (
+              <div className="rounded-xl border border-brand-border bg-brand-tint p-4">
+                <div className="flex flex-wrap items-baseline gap-2.5">
+                  <span className="font-heading text-3xl font-black text-brand-primary">
+                    {formatINR(product.price.amount)}
+                  </span>
+                  <del className="text-base font-semibold text-brand-muted">
+                    {formatINR(product.price.marketPrice)}
+                  </del>
+                  <span className="rounded-full bg-brand-accent px-2.5 py-0.5 text-xs font-extrabold text-brand-accent-foreground">
+                    You Save {formatINR(packagePricing.savings)}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs font-semibold text-brand-muted">
+                  Pack rate for {product.price.quantity} {product.price.quantity === 1 ? "piece" : "pieces"} • GST billing available
                 </p>
               </div>
-            ) : null}
+            ) : (
+              <div className="rounded-xl border border-brand-border bg-[#F6F7F9] p-4">
+                <p className="font-bold text-brand-text">Bulk Custom Quote</p>
+                <p className="text-xs text-brand-muted">Confirm options &amp; volume pricing on WhatsApp.</p>
+              </div>
+            )}
 
-            {product.options.materialTypes.length ? (
-              <label className="block text-sm font-semibold">
-                Product type / material
-                <select
-                  value={materialType}
-                  onChange={(event) => setMaterialType(event.target.value)}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 font-normal"
-                >
-                  {product.options.materialTypes.map((option) => (
-                    <option key={option} value={option}>{option}</option>
-                  ))}
-                </select>
+            <div className="space-y-4 rounded-2xl border border-brand-border bg-white p-4 shadow-card sm:p-5">
+              {/* Visual Quantity Pills */}
+              <div>
+                <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-brand-muted">
+                  Select Quantity
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {qtyPills.map((pillQty) => {
+                    const active = quantityValid && quantity === pillQty;
+                    return (
+                      <button
+                        key={pillQty}
+                        type="button"
+                        onClick={() => setQuantityText(String(pillQty))}
+                        className={cn(
+                          "h-9 rounded-lg border px-3.5 text-xs font-extrabold transition-colors",
+                          active
+                            ? "border-brand-primary bg-brand-primary text-white shadow-sm"
+                            : "border-brand-border bg-white text-brand-text hover:border-brand-primary hover:bg-brand-tint",
+                        )}
+                      >
+                        {pillQty} pcs
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-2.5 flex h-10 items-center rounded-lg border border-input bg-white">
+                  <button
+                    type="button"
+                    onClick={() => adjustQuantity(-1)}
+                    disabled={quantity <= product.minQty}
+                    aria-label={`Decrease ${product.name} quantity`}
+                    className="flex h-10 w-10 items-center justify-center rounded-l-lg hover:bg-brand-tint disabled:opacity-40"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <input
+                    type="number"
+                    min={product.minQty}
+                    step={product.quantityStep}
+                    inputMode="numeric"
+                    value={quantityText}
+                    onChange={(event) => setQuantityText(event.target.value)}
+                    aria-label="Custom quantity"
+                    className="min-w-0 flex-1 bg-transparent px-2 text-center text-sm font-bold outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => adjustQuantity(1)}
+                    aria-label={`Increase ${product.name} quantity`}
+                    className="flex h-10 w-10 items-center justify-center rounded-r-lg hover:bg-brand-tint"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+                {quantityError ? (
+                  <p role="alert" className="mt-1 text-xs font-semibold text-destructive">
+                    {quantityError}
+                  </p>
+                ) : null}
+              </div>
+
+              {pricing ? (
+                <div className="flex items-center justify-between rounded-xl bg-[#F6F7F9] px-3.5 py-2.5 text-sm">
+                  <span className="font-semibold text-brand-muted">Estimated Total</span>
+                  <div className="text-right">
+                    <span className="font-heading text-xl font-black text-brand-secondary">
+                      {formatINR(pricing.amount)}
+                    </span>
+                    <span className="ml-2 text-xs font-bold text-[#0D7A3E]">
+                      Save {formatINR(pricing.savings)}
+                    </span>
+                  </div>
+                </div>
+              ) : null}
+
+              {product.options.materialTypes.length || product.options.printMethods.length ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {product.options.materialTypes.length ? (
+                    <label className="text-xs font-bold text-brand-text">
+                      Material / Type
+                      <select
+                        value={materialType}
+                        onChange={(event) => setMaterialType(event.target.value)}
+                        className="mt-1 h-10 w-full rounded-lg border border-input bg-white px-3 text-xs font-medium"
+                      >
+                        {product.options.materialTypes.map((option) => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null}
+                  {product.options.printMethods.length ? (
+                    <label className="text-xs font-bold text-brand-text">
+                      Print Method
+                      <select
+                        value={printMethod}
+                        onChange={(event) => setPrintMethod(event.target.value)}
+                        className="mt-1 h-10 w-full rounded-lg border border-input bg-white px-3 text-xs font-medium"
+                      >
+                        {product.options.printMethods.map((option) => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {/* Artwork Upload Dropzone */}
+              <label className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-brand-border bg-brand-tint/60 px-4 py-3 text-center transition-colors hover:border-brand-primary">
+                <Upload className="h-5 w-5 text-brand-primary" aria-hidden="true" />
+                <span className="text-xs font-bold text-brand-text">
+                  {artworkName ? `Selected: ${artworkName}` : "Drop Logo / Artwork (PNG, SVG, JPG, PDF)"}
+                </span>
+                <span className="text-[10px] text-brand-muted">
+                  Auto-previews image logos live on the left
+                </span>
+                <input
+                  type="file"
+                  accept=".png,.jpg,.jpeg,.webp,.pdf,.svg"
+                  onChange={(event) => handleArtworkFile(event.target.files?.[0])}
+                  className="hidden"
+                />
               </label>
-            ) : null}
-            {product.options.printMethods.length ? (
-              <label className="block text-sm font-semibold">
-                Print method
-                <select
-                  value={printMethod}
-                  onChange={(event) => setPrintMethod(event.target.value)}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 font-normal"
+
+              <div className="grid gap-2 sm:grid-cols-2">
+                <button
+                  type="button"
+                  disabled={Boolean(quantityError)}
+                  onClick={addToQuote}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-brand-primary-dark disabled:opacity-50"
                 >
-                  {product.options.printMethods.map((option) => (
-                    <option key={option} value={option}>{option}</option>
-                  ))}
-                </select>
-              </label>
-            ) : null}
-            <label className="block text-sm font-semibold">
-              Artwork file (optional)
-              <input
-                type="file"
-                accept=".png,.jpg,.jpeg,.webp,.pdf,.svg"
-                onChange={(event) => setArtworkName(event.target.files?.[0]?.name ?? "")}
-                className="mt-1.5 block min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm font-normal file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-sm file:font-semibold"
-              />
-              <span className="mt-1 block text-xs font-normal leading-5 text-muted-foreground">
-                The filename is saved with your enquiry. Share the actual file separately in WhatsApp.
-              </span>
-            </label>
-            <label className="block text-sm font-semibold">
-              Customisation details
-              <textarea
-                rows={4}
-                value={customisation}
-                onChange={(event) => setCustomisation(event.target.value)}
-                placeholder="Share colours, sizes, placement, or other requirements."
-                className="mt-1.5 w-full resize-y rounded-lg border border-input bg-background px-3 py-2 font-normal"
-              />
-            </label>
-            <button
-              type="button"
-              disabled={Boolean(quantityError)}
-              onClick={addToQuote}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-primary px-5 py-3 font-semibold text-brand-primary-foreground hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Plus className="h-4 w-4" />
-              Add to Cart
-            </button>
-            <a
-              href={whatsappUrl(enquiryMessage)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-border px-5 py-3 text-center font-semibold hover:bg-muted"
-            >
-              <MessageCircle className="h-4 w-4 text-primary" />
-              Order / Bulk Quote on WhatsApp
-            </a>
-            <a href={SITE_CONFIG.designToolPath} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-brand-primary px-4 py-2.5 text-sm font-semibold hover:bg-brand-tint">
-              <ArrowRight className="h-4 w-4 text-primary" />
-              Customize in Design Tool
-            </a>
-          </div>
-          <p className="mt-4 text-xs leading-5 text-muted-foreground">
-            {SITE_CONFIG.serviceArea}. GST, availability, and delivery details are confirmed in the quote; no order is placed here.
-          </p>
-        </div>
-      </section>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Add to Cart
+                </button>
+                <a
+                  href={whatsappUrl(enquiryMessage)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#0D7A3E] px-4 text-sm font-extrabold text-white transition-colors hover:bg-[#096030]"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  Order on WhatsApp
+                </a>
+              </div>
 
-      <section className="container-page pb-10 md:pb-14" aria-label="Product details">
-        <Tabs value={activeDetailsTab} onValueChange={setActiveDetailsTab}>
-          <div className="no-scrollbar overflow-x-auto">
-            <TabsList aria-label="Product details">
-              <TabsTrigger value="overview">Overview &amp; Specs</TabsTrigger>
-              <TabsTrigger value="customization">Print &amp; Customization Options</TabsTrigger>
-              <TabsTrigger value="delivery">Bulk Pricing &amp; Delivery</TabsTrigger>
-              <TabsTrigger value="artwork">Artwork Guidelines</TabsTrigger>
-            </TabsList>
-          </div>
-          <TabsContent value="overview" className="mt-5 rounded-xl border border-brand-border p-5">
-            <h2 className="font-bold">Overview &amp; specifications</h2>
-            <p className="mt-2 text-sm leading-6 text-brand-muted">{product.shortDescription}</p>
-            <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-              <div><dt className="font-semibold">Category</dt><dd className="text-brand-muted">{category?.name ?? "Custom printing"}</dd></div>
-              <div><dt className="font-semibold">Starting package</dt><dd className="text-brand-muted">{product.price ? `${product.price.quantity} ${product.price.quantity === 1 ? "piece" : "pieces"}` : "Confirmed in quote"}</dd></div>
-            </dl>
-          </TabsContent>
-          <TabsContent value="customization" className="mt-5 rounded-xl border border-brand-border p-5">
-            <h2 className="font-bold">Print &amp; customization options</h2>
-            <p className="mt-2 text-sm leading-6 text-brand-muted">
-              {product.options.printMethods.length
-                ? `Available print methods: ${product.options.printMethods.join(", ")}.`
-                : "Print methods and available customizations are confirmed in your quote."}
-              {product.options.materialTypes.length
-                ? ` Product types: ${product.options.materialTypes.join(", ")}.`
-                : ""}
-            </p>
-          </TabsContent>
-          <TabsContent value="delivery" className="mt-5 rounded-xl border border-brand-border p-5">
-            <h2 className="font-bold">Bulk pricing &amp; delivery</h2>
-            <p className="mt-2 text-sm leading-6 text-brand-muted">
-              {product.price
-                ? `The displayed price is for ${product.price.quantity} ${product.price.quantity === 1 ? "piece" : "pieces"}. Quantity must use increments of ${product.quantityStep}. Ask for a quote for larger orders or delivery details.`
-                : "Pricing, minimum quantities, and production availability are confirmed in your quote."}
-              {" "}{SITE_CONFIG.serviceArea}. GST and delivery details are confirmed before an order is placed.
-            </p>
-          </TabsContent>
-          <TabsContent value="artwork" className="mt-5 rounded-xl border border-brand-border p-5">
-            <h2 className="font-bold">Artwork guidelines</h2>
-            <p className="mt-2 text-sm leading-6 text-brand-muted">
-              Share your artwork or design brief with the team in WhatsApp after requesting a quote. The optional file field records only the filename; it does not upload or store the artwork.
-            </p>
-          </TabsContent>
-        </Tabs>
-      </section>
-
-      {related.length ? (
-        <section className="border-t border-border bg-muted/40 py-10 md:py-14">
-          <div className="container-page">
-            <h2 className="mb-5 text-2xl font-black">Related products</h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-              {related.slice(0, 4).map((item) => (
-                <ProductCard key={item.slug} product={item} />
-              ))}
+              <a
+                href="/kit-builder"
+                className="flex items-center justify-center gap-1.5 text-xs font-bold text-brand-secondary hover:text-brand-primary hover:underline"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-brand-accent" aria-hidden="true" />
+                Bundle in Kit Builder for extra perks →
+              </a>
             </div>
           </div>
         </section>
-      ) : null}
 
-      <QuoteCartDrawer open={cartOpen} onOpenChange={setCartOpen} />
+        {/* Below the fold: Compact Tabs (Specs | Print Options | Delivery & GST) */}
+        <section className="container-page pb-10" aria-label="Product details">
+          <Tabs value={activeDetailsTab} onValueChange={setActiveDetailsTab}>
+            <div className="no-scrollbar overflow-x-auto">
+              <TabsList aria-label="Product details">
+                <TabsTrigger value="specs">Specs</TabsTrigger>
+                <TabsTrigger value="print">Print Options</TabsTrigger>
+                <TabsTrigger value="delivery">Delivery &amp; GST</TabsTrigger>
+              </TabsList>
+            </div>
+            <TabsContent value="specs" className="mt-4 rounded-xl border border-brand-border bg-white p-4">
+              <dl className="grid gap-3 text-sm sm:grid-cols-3">
+                <div><dt className="text-xs font-bold uppercase text-brand-muted">Category</dt><dd className="mt-0.5 font-bold text-brand-text">{category?.name ?? "Custom Printing"}</dd></div>
+                <div><dt className="text-xs font-bold uppercase text-brand-muted">Starting Pack</dt><dd className="mt-0.5 font-bold text-brand-text">{product.price ? `${product.price.quantity} ${product.price.quantity === 1 ? "piece" : "pieces"}` : "Quote Basis"}</dd></div>
+                <div><dt className="text-xs font-bold uppercase text-brand-muted">Order Scale</dt><dd className="mt-0.5 font-bold text-brand-text">1 unit to 5,000+ bulk</dd></div>
+              </dl>
+            </TabsContent>
+            <TabsContent value="print" className="mt-4 rounded-xl border border-brand-border bg-white p-4">
+              <div className="flex flex-wrap gap-2">
+                {product.options.printMethods.map((method) => (
+                  <span key={method} className="rounded-full border border-brand-border bg-brand-tint px-3 py-1 text-xs font-bold text-brand-primary">
+                    {method}
+                  </span>
+                ))}
+                {product.options.materialTypes.map((mat) => (
+                  <span key={mat} className="rounded-full border border-brand-border bg-[#F6F7F9] px-3 py-1 text-xs font-bold text-brand-secondary">
+                    {mat}
+                  </span>
+                ))}
+              </div>
+            </TabsContent>
+            <TabsContent value="delivery" className="mt-4 rounded-xl border border-brand-border bg-white p-4">
+              <ul className="grid gap-2 text-xs font-semibold text-brand-text sm:grid-cols-3 sm:text-sm">
+                <li>✓ Fast Hyderabad dispatch</li>
+                <li>✓ Pan-India courier shipping</li>
+                <li>✓ GSTIN: {SITE_CONFIG.gstin}</li>
+              </ul>
+            </TabsContent>
+          </Tabs>
+        </section>
+
+        {related.length ? (
+          <section className="border-t border-brand-border bg-[#F6F7F9]/60 py-10">
+            <div className="container-page">
+              <h2 className="mb-4 font-heading text-xl font-black sm:text-2xl">Related Products</h2>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+                {related.slice(0, 4).map((item) => (
+                  <ProductCard key={item.slug} product={item} />
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        <QuoteCartDrawer open={cartOpen} onOpenChange={setCartOpen} />
       </div>
     </>
   );

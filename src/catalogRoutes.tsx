@@ -22,6 +22,11 @@ const ProductPage = lazy(() =>
     default: module.ProductPage,
   })),
 );
+const KitBuilder = lazy(() =>
+  import("@/components/kit-builder").then((module) => ({
+    default: module.KitBuilder,
+  })),
+);
 
 function CatalogLoading() {
   return (
@@ -162,10 +167,40 @@ function CatalogProductRouteComponent() {
   );
 }
 
+export const KitBuilderRoute = createRoute({
+  getParentRoute: () => RootRoute,
+  path: "/kit-builder",
+  validateSearch: (search: Record<string, unknown>) => ({
+    mission: typeof search.mission === "string" ? search.mission : "",
+  }),
+  head: () => ({
+    links: [{ rel: "canonical", href: `${canonicalOrigin}/kit-builder` }],
+    meta: [
+      { title: "Build Your Custom Kit | Suriyan Prints" },
+      {
+        name: "description",
+        content:
+          "Build employee welcome kits, college fest packs, startup launch kits & event bundles with live factory pricing and reward tiers.",
+      },
+    ],
+  }),
+  component: KitBuilderRouteComponent,
+});
+
+function KitBuilderRouteComponent() {
+  const { mission } = KitBuilderRoute.useSearch();
+  return (
+    <Suspense fallback={<CatalogLoading />}>
+      <KitBuilder initialMission={mission} />
+    </Suspense>
+  );
+}
+
 // TanStack route definitions are exports, not React components; keep the mixed module HMR warning scoped here.
 // eslint-disable-next-line react-refresh/only-export-components
 export const catalogRoutes = [
   ProductsRoute,
   CategoryRoute,
   CatalogProductRoute,
+  KitBuilderRoute,
 ] as const;

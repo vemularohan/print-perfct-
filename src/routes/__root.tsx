@@ -12,6 +12,9 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { CookieBanner } from "@/components/ui/cookie-banner";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { MiniCartBar } from "@/components/mini-cart-bar";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 
 function NotFoundComponent() {
@@ -104,11 +107,14 @@ function RootComponent() {
         </a>
         <Header />
         <CookieBanner />
-        <main id="main" className="flex-1">
+        <main id="main" className="flex-1 overflow-x-hidden">
           <Outlet />
         </main>
         <Footer />
+        <MiniCartBar />
+        <MobileBottomNav />
         <FloatingWhatsApp />
+        <Sonner richColors position="top-center" />
       </div>
     </QueryClientProvider>
   );

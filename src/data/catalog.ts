@@ -220,9 +220,9 @@ export const CATALOG: readonly CatalogProduct[] = [
     { slug: "retractable-roll-up-banners", name: "Retractable Roll-up Banners", subCategory: "Banners", image: "/images/roll-up-banners.png", price: { quantity: 1, amount: 1519, marketPrice: 1899 } },
   ]),
   ...categoryProducts("labels-stickers", [
-    { slug: "die-cut-stickers", name: "Die Cut Stickers", subCategory: "Die Cut", image: "/images/bumper-stickers-new.png", price: { quantity: 1, amount: 199, marketPrice: 249 } },
+    { slug: "die-cut-stickers", name: "Die Cut Stickers", subCategory: "Die Cut", image: "/images/bumper-stickers.png", price: { quantity: 1, amount: 199, marketPrice: 249 } },
     { slug: "custom-sheet-labels", name: "Custom Sheet Labels", subCategory: "Sheets", image: "/images/sheet-labels.png", price: { quantity: 1, amount: 199, marketPrice: 249 } },
-    { slug: "custom-bumper-stickers", name: "Custom Bumper Stickers", subCategory: "Bumper Stickers", image: "/images/bumper-stickers.png", price: { quantity: 1, amount: 239, marketPrice: 299 } },
+    { slug: "custom-bumper-stickers", name: "Custom Bumper Stickers", subCategory: "Bumper Stickers", image: "/images/bumper-stickers-new.png", price: { quantity: 1, amount: 239, marketPrice: 299 } },
     { slug: "waterproof-bottle-labels", name: "Waterproof Bottle Labels", subCategory: "Bottle Labels", image: "/images/bottle-labels.png", price: { quantity: 1, amount: 359, marketPrice: 449 } },
     { slug: "product-roll-labels", name: "Product Roll Labels", subCategory: "Roll Labels", image: "/images/roll-labels.png", price: { quantity: 1, amount: 599, marketPrice: 749 } },
   ]),
@@ -277,6 +277,17 @@ export function formatINR(amount: number) {
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(amount);
+}
+
+export function getCategoryStartingPrice(categorySlug: string): ProductPrice | null {
+  const prices = CATALOG.filter(
+    (item): item is CatalogProduct & { price: ProductPrice } =>
+      item.categorySlug === categorySlug && item.price !== null,
+  );
+  if (!prices.length) return null;
+  return prices.reduce((lowest, item) =>
+    item.price.amount < lowest.price.amount ? item : lowest,
+  ).price;
 }
 
 export function getProductPrice(product: CatalogProduct, quantity: number) {

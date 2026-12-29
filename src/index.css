@@ -4,7 +4,7 @@
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-6;
   }
 
   .btn-primary {
@@ -27,73 +27,79 @@
 
 @layer base {
   :root {
-    --brand-primary: #FEE100;
-    --brand-primary-rgb: 254 225 0;
-    --brand-primary-hover: #E5CB00;
-    --brand-primary-foreground: #111827;
-    --brand-secondary: #FE4700;
-    --brand-secondary-foreground: #111827;
-    --brand-secondary-foreground-rgb: 17 24 39;
-    --brand-accent: #01B7F1;
+    /* Exact palette extracted from official Suriyan Prints logo (assets/suriyanprintslogo-optimized.jpg) */
+    --brand-primary: #A30307;           /* Crimson Red ("SURIYAN") — 8.16:1 AAA with #FFFFFF */
+    --brand-primary-rgb: 163 3 7;
+    --brand-primary-dark: #7E0205;      /* Deep Crimson hover — 11.06:1 AAA with #FFFFFF */
+    --brand-primary-hover: #7E0205;
+    --brand-primary-foreground: #FFFFFF;
+    --brand-secondary: #031A3E;         /* Deep Navy ("PRINTS") — 17.20:1 AAA with #FFFFFF */
+    --brand-secondary-foreground: #FFFFFF;
+    --brand-secondary-foreground-rgb: 255 255 255;
+    --brand-accent: #F19E0D;            /* Sun-Ray Golden Amber — 8.14:1 AAA with #111827 */
     --brand-accent-foreground: #111827;
-    --brand-tint: #FFFDF0;
-    --product-image-background: #F7F7F7;
+    --brand-tint: #FDF4F4;              /* 5% crimson surface tint */
+    --brand-tint-navy: #F2F5FA;         /* 5% navy surface tint */
+    --brand-tint-gold: #FEF8EB;         /* 7% gold surface tint */
+
+    /* Retail Base Tokens */
+    --product-image-background: #F6F7F9;
     --brand-border: #E5E7EB;
     --brand-text: #111827;
-    --brand-muted: #4B5563;
+    --brand-muted: #6B7280;
 
-    --background: 0 0% 100%;
-    --foreground: 220 39% 11%;
+    --background: 0 0% 100%;            /* #FFFFFF */
+    --foreground: 221 39% 11%;          /* #111827 */
     --card: 0 0% 100%;
-    --card-foreground: 222 26% 17%;
-    --surface: 210 25% 98%;
-    --footer: 222 26% 17%;
+    --card-foreground: 221 39% 11%;
+    --surface: 220 14% 97%;             /* #F6F7F9 */
+    --footer: 217 91% 13%;              /* #031A3E */
     --footer-foreground: 0 0% 98%;
-    --success: 142 71% 37%;
+    --success: 147 81% 26%;             /* #0D7A3E — 5.43:1 AA with #FFFFFF */
     --popover: 0 0% 100%;
-    --popover-foreground: 222 26% 17%;
+    --popover-foreground: 221 39% 11%;
 
-    --primary: 207 100% 39%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 222 26% 17%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 210 20% 96%;
-    --muted-foreground: 215 13% 34%;
-    --accent: 210 40% 94%;
-    --accent-foreground: 222 26% 17%;
+    --primary: 358 96% 33%;             /* #A30307 */
+    --primary-foreground: 0 0% 100%;    /* #FFFFFF */
+    --secondary: 217 91% 13%;           /* #031A3E */
+    --secondary-foreground: 0 0% 100%;  /* #FFFFFF */
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;     /* #6B7280 */
+    --accent: 0 60% 97%;                /* subtle crimson tint for ghost/outline hover */
+    --accent-foreground: 358 96% 33%;   /* #A30307 */
     --destructive: 0 72% 48%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 220 13% 91%;
-    --input: 214 20% 82%;
-    --ring: 207 100% 39%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 13% 91%;              /* #E5E7EB */
+    --input: 220 13% 86%;
+    --ring: 358 96% 33%;                /* #A30307 */
     --radius: 0.65rem;
 
     --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-foreground: 221 39% 11%;
+    --sidebar-primary: 358 96% 33%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 60% 97%;
+    --sidebar-accent-foreground: 358 96% 33%;
     --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-ring: 358 96% 33%;
 
-    --font-heading: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-heading: "Outfit", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-body: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-    --rainbow-red: 0 100% 60%;
-    --rainbow-orange: 28 100% 55%;
-    --rainbow-yellow: 45 100% 60%;
-    --rainbow-green: 142 76% 45%;
+    --rainbow-red: 358 96% 33%;
+    --rainbow-orange: 24 96% 48%;
+    --rainbow-yellow: 38 89% 50%;
+    --rainbow-green: 147 81% 26%;
     --rainbow-cyan: 199 89% 48%;
-    --rainbow-blue: 217 91% 60%;
+    --rainbow-blue: 217 91% 13%;
     --rainbow-purple: 271 91% 65%;
     --rainbow-pink: 328 100% 54%;
 
-    --gradient-primary: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
-    --gradient-rainbow: linear-gradient(135deg, hsl(0 100% 60%), hsl(28 100% 55%), hsl(45 100% 60%), hsl(142 76% 45%), hsl(199 89% 48%), hsl(217 91% 60%), hsl(271 91% 65%), hsl(328 100% 54%));
-    --gradient-dark: linear-gradient(135deg, hsl(222 26% 17%), hsl(220 32% 26%));
-    --shadow-card: 0 2px 12px -4px hsl(222 26% 17% / 0.12);
-    --shadow-elevated: 0 10px 28px -8px hsl(222 26% 17% / 0.16);
+    --gradient-primary: linear-gradient(135deg, #A30307, #C80102);
+    --gradient-rainbow: linear-gradient(135deg, #A30307, #F19E0D, #031A3E);
+    --gradient-dark: linear-gradient(135deg, #031A3E, #0B2D63);
+    --shadow-card: 0 1px 4px -1px rgb(17 24 39 / 0.06), 0 1px 2px -1px rgb(17 24 39 / 0.04);
+    --shadow-elevated: 0 12px 30px -10px rgb(3 26 62 / 0.16), 0 2px 8px -2px rgb(3 26 62 / 0.08);
   }
 
   .dark {
@@ -197,9 +203,67 @@
   }
 }
 
+@keyframes cart-bounce {
+  0%, 100% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.28);
+  }
+  65% {
+    transform: scale(0.92);
+  }
+}
+
+@keyframes kit-pop {
+  0% {
+    transform: scale(0.92);
+  }
+  55% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--confetti-drift, 40px), 88vh, 0) rotate(var(--confetti-rotate, 360deg));
+  }
+}
+
+@keyframes hero-pill-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-hero-pill-progress {
+  transform-origin: left center;
+  animation: hero-pill-progress 2500ms linear forwards;
+  will-change: transform;
+}
+
 .animate-shelf-marquee {
   animation: shelf-marquee 30s linear infinite;
   will-change: transform;
+}
+
+.animate-cart-bounce {
+  animation: cart-bounce 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.animate-kit-pop {
+  animation: kit-pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

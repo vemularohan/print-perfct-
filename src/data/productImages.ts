@@ -1,10 +1,6 @@
-import photo1 from "@/assets/photo-1.jpg";
-import photo3 from "@/assets/photo-3.jpg";
-import photo8 from "@/assets/photo-8.jpg";
+import gallery6 from "@/assets/gallery-6.jpg";
 import photo9 from "@/assets/photo-9.jpg";
 import photo11 from "@/assets/photo-11.jpg";
-import photo13 from "@/assets/photo-13.jpg";
-import photo15 from "@/assets/photo-15.jpg";
 
 export type ProductImageFit = "cover" | "contain";
 
@@ -37,8 +33,8 @@ export const productImages = {
   letterheads: source("/images/letterheads.png", "Custom printed company letterheads", "stationery-diaries", "contain"),
   envelopes: source("/images/envelopes.png", "Branded business envelopes", "stationery-diaries", "contain"),
   "personalised-notebooks": source("/images/notebooks.png", "Personalised notebooks", "stationery-diaries"),
-  "custom-branded-diaries": source("/images/diaries.png", "Custom branded diaries", "stationery-diaries"),
-  "personalised-notepads": source("/images/notepads.png", "Personalised notepads", "stationery-diaries"),
+  "custom-branded-diaries": source(gallery6, "Custom branded navy hardcover diaries and executive gift set", "stationery-diaries"),
+  "personalised-notepads": source("https://images.unsplash.com/photo-1647119371389-895d54d8aa5c?auto=format&fit=crop&w=900&q=85", "Personalised desk notepads and stationery pen", "stationery-diaries"),
   "corporate-presentation-folders": source("/images/folders.png", "Corporate presentation folders", "stationery-diaries"),
   "pvc-id-cards-lanyards": source(photo9, "Custom ID cards and lanyards", "stationery-diaries"),
   "custom-tshirts": source("/images/custom-tshirts.png", "Custom printed T-shirts", "clothing-caps-bags"),
@@ -46,39 +42,39 @@ export const productImages = {
   "custom-embroidered-dress-shirts": source("/images/dress-shirts.png", "Embroidered corporate dress shirts", "clothing-caps-bags"),
   "custom-caps": source("/images/custom-caps.png", "Custom branded caps", "clothing-caps-bags"),
   "custom-tote-bags": source("/images/tote-bags.png", "Custom printed tote bags", "clothing-caps-bags"),
-  "branded-laptop-backpacks": source("/images/backpacks.png", "Branded laptop backpacks", "clothing-caps-bags"),
+  "branded-laptop-backpacks": source("https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85", "Branded black corporate laptop backpack", "clothing-caps-bags"),
   "sublimation-sports-jerseys": source("/images/sports-jerseys.png", "Custom sublimation sports jerseys", "clothing-caps-bags"),
   "hoodies-sweatshirts": source("/images/classic-custom-hoodie-navy.png", "Custom printed hoodie", "clothing-caps-bags"),
-  "chef-coats-aprons": source(photo8, "Embroidery work on apparel for custom uniforms", "clothing-caps-bags"),
+  "chef-coats-aprons": source("https://images.unsplash.com/photo-1611774759371-8e68d29c1344?auto=format&fit=crop&w=900&q=85", "Custom chef coat and kitchen apron uniform", "clothing-caps-bags"),
   "eco-friendly-printed-paper-bags": source(photo11, "Custom printed paper bags", "clothing-caps-bags"),
   "ceramic-coffee-mugs": source("/images/ceramic-mugs.png", "Custom ceramic coffee mug", "drinkware"),
   "personalised-photo-mugs": source("/images/photo-mugs.png", "Personalised photo mug", "drinkware"),
   "custom-water-bottles": source("/images/water-bottles.png", "Custom branded water bottles", "drinkware"),
-  "insulated-travel-mugs": source("/images/travel-mugs.png", "Insulated travel mug", "drinkware"),
-  "custom-stainless-tumblers": source("/images/tumblers.png", "Custom stainless steel tumblers", "drinkware"),
+  "insulated-travel-mugs": source("https://images.unsplash.com/photo-1607637548102-cc02c4835796?auto=format&fit=crop&w=900&q=85", "Insulated reusable travel coffee mug with lid", "drinkware"),
+  "custom-stainless-tumblers": source("https://images.unsplash.com/photo-1605539585404-a846f1193d19?auto=format&fit=crop&w=900&q=85", "Custom stainless steel insulated tumbler flask", "drinkware"),
   "custom-ball-pens": source("/images/ball-pens.png", "Custom branded ball pens", "corporate-gifts-pens"),
   "metal-pens": source("/images/metal-pens.png", "Engraved metal pens", "corporate-gifts-pens"),
-  "custom-branded-highlighters": source("/images/highlighters.png", "Custom branded highlighters", "corporate-gifts-pens"),
-  "premium-pen-gift-sets": source("/images/pen-sets.png", "Premium pen gift set", "corporate-gifts-pens"),
+  "custom-branded-highlighters": source("https://images.unsplash.com/photo-1561117089-3fb7c944887f?auto=format&fit=crop&w=900&q=85", "Custom branded colorful highlighter pens", "corporate-gifts-pens"),
+  "premium-pen-gift-sets": source("https://images.unsplash.com/photo-1776651993642-a74800e3ed91?auto=format&fit=crop&w=900&q=85", "Premium executive pen gift set in presentation box", "corporate-gifts-pens"),
   "single-fold-umbrellas": source("/images/umbrellas.png", "Custom branded foldable umbrella", "corporate-gifts-pens"),
   "photo-albums": source("/images/photo-albums.png", "Personalised photo album", "corporate-gifts-pens"),
-  "custom-canvas-prints": source("/images/canvas-prints.png", "Custom printed canvas artwork", "corporate-gifts-pens"),
-  "personalised-calendars": source("/images/calendars.png", "Personalised printed calendar", "corporate-gifts-pens"),
-  "custom-photo-cushions": source("/images/cushions.png", "Custom photo cushion", "corporate-gifts-pens"),
+  "custom-canvas-prints": source("https://images.unsplash.com/photo-1796152478678-3bd62f3843fc?auto=format&fit=crop&w=900&q=85", "Custom framed canvas wall print in modern living room", "corporate-gifts-pens"),
+  "personalised-calendars": source("https://images.unsplash.com/photo-1718815628185-2ff0f9332b32?auto=format&fit=crop&w=900&q=85", "Personalised tabletop desk calendar", "corporate-gifts-pens"),
+  "custom-photo-cushions": source("https://images.unsplash.com/photo-1547470895-300cde642d8e?auto=format&fit=crop&w=900&q=85", "Custom printed decorative throw cushion on neutral sofa", "corporate-gifts-pens"),
   "corporate-onboarding-gift-combos": source("/images/welcome-kit.png", "Corporate onboarding gift kit", "corporate-gifts-pens"),
-  "custom-keychains": source(photo3, "Branded keychains and notebooks from a corporate merchandise order", "corporate-gifts-pens"),
-  "printed-embossed-badges": source(photo15, "Embroidered brand logo on a custom uniform", "corporate-gifts-pens"),
-  "photo-frames": source(photo13, "Custom photo-printed gift packaging", "corporate-gifts-pens"),
-  "wood-carving-laser-engraving": source(photo1, "Branded drinkware produced for corporate merchandise", "corporate-gifts-pens"),
+  "custom-keychains": source("https://images.unsplash.com/photo-1645163315215-5a0e6725161e?auto=format&fit=crop&w=900&q=85", "Custom branded leather and metal keychain", "corporate-gifts-pens"),
+  "printed-embossed-badges": source("https://images.unsplash.com/photo-1574097638739-725b61f511a5?auto=format&fit=crop&w=900&q=85", "Custom printed and embossed lapel badges and pins", "corporate-gifts-pens"),
+  "photo-frames": source("https://images.unsplash.com/photo-1654124803051-ff7685863568?auto=format&fit=crop&w=900&q=85", "Custom wooden desktop photo frame", "corporate-gifts-pens"),
+  "wood-carving-laser-engraving": source("https://images.unsplash.com/photo-1615551795304-56971412a00b?auto=format&fit=crop&w=900&q=85", "Laser engraving and custom wood carving craft", "corporate-gifts-pens"),
   "custom-posters": source("/images/posters.png", "Custom printed posters", "signs-banners-marketing"),
   flyers: source("/images/flyers.png", "Custom printed promotional flyers", "signs-banners-marketing"),
   "vinyl-banners": source("/images/banners.png", "Printed vinyl banner", "signs-banners-marketing"),
   "custom-window-decals": source("/images/window-decals.png", "Custom window decals", "signs-banners-marketing"),
   "custom-yard-signs": source("/images/yard-signs.png", "Custom printed yard signs", "signs-banners-marketing"),
   "retractable-roll-up-banners": source("/images/roll-up-banners.png", "Retractable roll-up banner", "signs-banners-marketing"),
-  "die-cut-stickers": source("/images/bumper-stickers-new.png", "Custom die-cut stickers", "labels-stickers"),
+  "die-cut-stickers": source("/images/bumper-stickers.png", "Custom die-cut stickers", "labels-stickers"),
   "custom-sheet-labels": source("/images/sheet-labels.png", "Custom printed sheet labels", "labels-stickers"),
-  "custom-bumper-stickers": source("/images/bumper-stickers.png", "Custom bumper stickers", "labels-stickers"),
+  "custom-bumper-stickers": source("/images/bumper-stickers-new.png", "Custom bumper stickers", "labels-stickers"),
   "waterproof-bottle-labels": source("/images/bottle-labels.png", "Waterproof bottle labels", "labels-stickers"),
   "product-roll-labels": source("/images/roll-labels.png", "Custom printed product roll labels", "labels-stickers"),
   "basic-rubber-stamps": source("/images/rubber-stamps.png", "Custom rubber stamp", "stamps-ink", "contain"),
@@ -89,7 +85,7 @@ export const productImages = {
 
 export const categoryImages = {
   "visiting-cards": source("/images/standard-visiting-cards.png", "Printed visiting cards", "visiting-cards", "contain"),
-  "stationery-diaries": source("/images/diaries.png", "Branded stationery and diaries", "stationery-diaries"),
+  "stationery-diaries": source("/images/notebooks.png", "Branded stationery, notebooks and diaries", "stationery-diaries"),
   "clothing-caps-bags": source("/images/custom-tshirts.png", "Custom clothing and bags", "clothing-caps-bags"),
   drinkware: source("/images/ceramic-mugs.png", "Custom drinkware", "drinkware"),
   "corporate-gifts-pens": source("/images/welcome-kit.png", "Corporate gifts and branded merchandise", "corporate-gifts-pens"),

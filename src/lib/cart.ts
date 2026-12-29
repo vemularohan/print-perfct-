@@ -101,17 +101,49 @@ export function saveCart(lines: CartLine[]) {
 }
 
 export function addCartLine(line: CartLine) {
-  const lines = loadCart();
-  const existing = lines.find((item) =>
-    item.slug === line.slug
-    && item.materialType === line.materialType
-    && item.printMethod === line.printMethod
-    && item.artworkName === line.artworkName
-    && Boolean(item.embroidery) === Boolean(line.embroidery)
-    && item.customisation === line.customisation
-  );
-  const next = existing ? lines.map((item) => item === existing ? { ...item, qty: item.qty + line.qty } : item) : [...lines, line];
+  return addCartLines([line]);
+}
+
+export function addCartLines(incoming: readonly CartLine[]) {
+  let next = loadCart();
+  for (const line of incoming) {
+    const existing = next.find((item) =>
+      item.slug === line.slug
+      && item.materialType === line.materialType
+      && item.printMethod === line.printMethod
+      && item.artworkName === line.artworkName
+      && Boolean(item.embroidery) === Boolean(line.embroidery)
+      && item.customisation === line.customisation
+    );
+    next = existing
+      ? next.map((item) => (item === existing ? { ...item, qty: item.qty + line.qty } : item))
+      : [...next, line];
+  }
   saveCart(next);
   return next;
+}
+
+export function getCartTotals(lines: readonly CartLine[]) {
+  let subtotal = 0;
+  let marketTotal = 0;
+  let itemCount = 0;
+  let quoteOnlyCount = 0;
+  for (const line of lines) {
+    itemCount += line.qty;
+    const pricing = getCartLinePricing(line);
+    if (pricing) {
+      subtotal += pricing.amount;
+      marketTotal += pricing.marketPrice;
+    } else {
+      quoteOnlyCount += 1;
+    }
+  }
+  return {
+    subtotal,
+    marketTotal,
+    savings: Math.max(0, marketTotal - subtotal),
+    itemCount,
+    quoteOnlyCount,
+  };
 }
 

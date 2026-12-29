@@ -6,6 +6,8 @@ import {
   ChevronRight,
   Menu,
   MessageCircle,
+  Palette,
+  Phone,
   Search,
   ShoppingBag,
 } from "lucide-react";
@@ -14,6 +16,7 @@ import {
   CATALOG_CATEGORIES,
   formatINR,
   getCatalogProductsByCategory,
+  getProductPrice,
   searchCatalog,
   type CatalogCategory,
   type CatalogProduct,
@@ -22,6 +25,7 @@ import { SITE_CONTACT, whatsappUrl } from "@/data/site";
 import { SITE_CONFIG } from "@/data/siteConfig";
 import { loadCart } from "@/lib/cart";
 import { getResponsiveImageProps } from "@/lib/images";
+import { ProductImage } from "@/components/product-image";
 import { QuoteCartDrawer } from "@/components/quote-cart-drawer";
 import {
   Sheet,
@@ -32,6 +36,22 @@ import {
 } from "@/components/ui/sheet";
 import logoUrl from "../../../assets/suriyanprintslogo-optimized.jpg";
 
+const NAV_ORDER_AND_LABELS: readonly { slug: CatalogCategory["slug"]; label: string }[] = [
+  { slug: "visiting-cards", label: "Visiting Cards" },
+  { slug: "clothing-caps-bags", label: "Apparel & Bags" },
+  { slug: "drinkware", label: "Drinkware" },
+  { slug: "stationery-diaries", label: "Stationery" },
+  { slug: "corporate-gifts-pens", label: "Gifts & Pens" },
+  { slug: "signs-banners-marketing", label: "Signs & Banners" },
+  { slug: "labels-stickers", label: "Stickers" },
+  { slug: "stamps-ink", label: "Stamps" },
+];
+
+const ORDERED_CATEGORIES = NAV_ORDER_AND_LABELS.map((entry) => {
+  const category = CATALOG_CATEGORIES.find((item) => item.slug === entry.slug)!;
+  return { ...category, navLabel: entry.label };
+});
+
 const POPULAR_SEARCHES = [
   "Visiting Cards",
   "Custom T-Shirts",
@@ -39,27 +59,27 @@ const POPULAR_SEARCHES = [
   "Coffee Mugs",
   "Self Inking Stamps",
   "Die Cut Stickers",
+  "Backpacks",
+  "Metal Pens",
 ];
-const POPULAR_PRODUCTS = new Set([
-  "standard-visiting-cards",
-  "custom-tshirts",
-  "custom-polo-tshirts",
-  "ceramic-coffee-mugs",
-  "self-inking-stamps",
-  "die-cut-stickers",
-]);
-const PRODUCT_BADGES: Record<string, string> = {
-  "standard-visiting-cards": "Popular",
-  "custom-tshirts": "Popular",
-  "custom-polo-tshirts": "Save 20%",
-  "ceramic-coffee-mugs": "Popular",
-  "self-inking-stamps": "Popular",
-  "die-cut-stickers": "Popular",
+
+const FEATURED_BY_CATEGORY: Record<string, string> = {
+  "visiting-cards": "spot-uv-visiting-cards",
+  "clothing-caps-bags": "custom-polo-tshirts",
+  drinkware: "custom-water-bottles",
+  "stationery-diaries": "custom-branded-diaries",
+  "corporate-gifts-pens": "premium-pen-gift-sets",
+  "signs-banners-marketing": "retractable-roll-up-banners",
+  "labels-stickers": "die-cut-stickers",
+  "stamps-ink": "self-inking-stamps",
 };
 
-function productPrice(product: CatalogProduct) {
-  if (!product.price) return "Custom quote";
-  return `${formatINR(product.price.amount)}/${product.price.quantity === 1 ? "pc" : product.price.quantity}`;
+function compactPrice(product: CatalogProduct) {
+  if (!product.price) return "Quote";
+  if (product.price.quantity > 1) {
+    return `${formatINR(product.price.amount)}/${product.price.quantity}`;
+  }
+  return formatINR(product.price.amount);
 }
 
 type ProductSearchProps = {
@@ -81,38 +101,16 @@ function ProductSearch({
   const listId = `${inputId}-suggestions`;
   const term = query.trim();
   const matchingCategories = term
-    ? CATALOG_CATEGORIES.filter((category) =>
-        `${category.name} ${category.shortName} ${category.description}`
+    ? ORDERED_CATEGORIES.filter((category) =>
+        `${category.name} ${category.navLabel} ${category.description}`
           .toLocaleLowerCase()
           .includes(term.toLocaleLowerCase()),
-      ).slice(0, 4)
+      ).slice(0, 3)
     : [];
   const matchingProducts = term ? searchCatalog(term).slice(0, 6) : [];
   const optionCount = matchingCategories.length + matchingProducts.length;
 
   useEffect(() => setActiveIndex(-1), [query]);
-
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (activeIndex >= 0 && activeIndex < matchingCategories.length) {
-      const category = matchingCategories[activeIndex];
-      onChoose();
-      window.location.assign(`/category/${category.slug}`);
-      return;
-    }
-    if (activeIndex >= matchingCategories.length) {
-      const product = matchingProducts[activeIndex - matchingCategories.length];
-      if (product) {
-        onChoose();
-        window.location.assign(`/products/${product.slug}`);
-        return;
-      }
-    }
-    if (term) {
-      onChoose();
-      window.location.assign(`/products?q=${encodeURIComponent(term)}`);
-    }
-  };
 
   const navigateOption = (index: number) => {
     if (index < 0 || index >= optionCount) return;
@@ -128,17 +126,32 @@ function ProductSearch({
     }
   };
 
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (activeIndex >= 0) {
+      navigateOption(activeIndex);
+      return;
+    }
+    if (term) {
+      onChoose();
+      window.location.assign(`/products?q=${encodeURIComponent(term)}`);
+    }
+  };
+
   return (
     <form onSubmit={submit} role="search" className="relative w-full">
       <label htmlFor={inputId} className="sr-only">
         Search products
       </label>
-      <div className="flex rounded-lg border border-border bg-background focus-within:border-brand-primary focus-within:ring-2 focus-within:ring-brand-primary/20">
+      <div className="flex overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] transition-colors focus-within:border-brand-primary focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-primary/15">
         <input
           id={inputId}
           type="search"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            onOpenChange(true);
+          }}
           onFocus={() => onOpenChange(true)}
           onKeyDown={(event) => {
             if (event.key === "ArrowDown" && optionCount) {
@@ -157,18 +170,18 @@ function ProductSearch({
               navigateOption(activeIndex);
             }
           }}
-          placeholder="Search products..."
+          placeholder="Search visiting cards, t-shirts, mugs..."
           autoComplete="off"
           role="combobox"
           aria-autocomplete="list"
           aria-controls={listId}
           aria-expanded={open}
           aria-activedescendant={activeIndex >= 0 ? `${listId}-option-${activeIndex}` : undefined}
-          className="min-w-0 flex-1 rounded-l-lg bg-transparent px-4 py-2.5 text-sm outline-none"
+          className="h-10 min-w-0 flex-1 bg-transparent px-3.5 text-sm text-[#111827] placeholder:text-[#6B7280] outline-none"
         />
         <button
           type="submit"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-r-lg bg-brand-primary px-3 text-brand-primary-foreground hover:bg-brand-primary-hover"
+          className="inline-flex h-10 w-11 shrink-0 items-center justify-center bg-brand-primary text-white transition-colors hover:bg-brand-primary-dark"
           aria-label="Search products"
         >
           <Search className="h-4 w-4" />
@@ -179,14 +192,14 @@ function ProductSearch({
           id={listId}
           role="listbox"
           aria-label="Product and category suggestions"
-          className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[420px] overflow-y-auto rounded-xl border border-brand-border bg-background p-3 shadow-elevated"
+          className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[420px] overflow-y-auto rounded-xl border border-[#E5E7EB] bg-white p-3 shadow-elevated"
         >
           {!term ? (
             <div>
-              <p className="mb-2 px-1 text-xs font-bold uppercase tracking-wide text-brand-muted">
+              <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
                 Popular searches
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {POPULAR_SEARCHES.map((search) => (
                   <button
                     key={search}
@@ -195,7 +208,7 @@ function ProductSearch({
                       setQuery(search);
                       onOpenChange(true);
                     }}
-                    className="whitespace-nowrap rounded-full border border-brand-border px-3 py-1.5 text-xs font-semibold hover:bg-brand-tint"
+                    className="whitespace-nowrap rounded-full border border-[#E5E7EB] bg-[#F6F7F9] px-3 py-1.5 text-xs font-semibold text-[#111827] transition-colors hover:border-brand-primary hover:bg-brand-tint hover:text-brand-primary"
                   >
                     {search}
                   </button>
@@ -206,77 +219,97 @@ function ProductSearch({
             <>
               {matchingCategories.length ? (
                 <div className="mb-3">
-                  <p className="mb-1 px-1 text-xs font-bold uppercase tracking-wide text-brand-muted">
-                    Matching categories
+                  <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                    Categories
                   </p>
-                  {matchingCategories.map((category, index) => (
-                    <a
-                      id={`${listId}-option-${index}`}
-                      key={category.slug}
-                      role="option"
-                      aria-selected={activeIndex === index}
-                      href={`/category/${category.slug}`}
-                      onClick={onChoose}
-                      className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border border-brand-border px-3 py-1.5 text-xs font-semibold ${activeIndex === index ? "bg-brand-tint" : "hover:bg-brand-tint"}`}
-                    >
-                      {category.name}
-                      <ChevronRight className="h-4 w-4 text-brand-muted" />
-                    </a>
-                  ))}
+                  <div className="flex flex-wrap gap-1.5">
+                    {matchingCategories.map((category, index) => (
+                      <a
+                        id={`${listId}-option-${index}`}
+                        key={category.slug}
+                        role="option"
+                        aria-selected={activeIndex === index}
+                        href={`/category/${category.slug}`}
+                        onClick={onChoose}
+                        className={`inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] px-3 py-1 text-xs font-semibold ${activeIndex === index ? "border-brand-primary bg-brand-tint text-brand-primary" : "bg-white text-[#111827] hover:bg-brand-tint"}`}
+                      >
+                        {category.navLabel}
+                        <ChevronRight className="h-3.5 w-3.5 text-[#6B7280]" />
+                      </a>
+                    ))}
+                  </div>
                 </div>
               ) : null}
               {matchingProducts.length ? (
                 <div>
-                  <p className="mb-1 px-1 text-xs font-bold uppercase tracking-wide text-brand-muted">
-                    Matching products
+                  <p className="mb-1 px-1 text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                    Products
                   </p>
-                  {matchingProducts.map((product, index) => {
-                    const optionIndex = matchingCategories.length + index;
-                    return (
-                      <a
-                        id={`${listId}-option-${optionIndex}`}
-                        key={product.slug}
-                        role="option"
-                        aria-selected={activeIndex === optionIndex}
-                        href={`/products/${product.slug}`}
-                        onClick={onChoose}
-                        className={`flex min-h-14 items-center gap-3 rounded-lg px-2 py-2 ${activeIndex === optionIndex ? "bg-brand-tint" : "hover:bg-brand-tint"}`}
-                      >
-                        <img
-                          {...getResponsiveImageProps(product.image)}
-                          alt=""
-                          width="40"
-                          height="40"
-                          className="h-10 w-10 shrink-0 rounded-md bg-brand-product-image object-cover"
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold">{product.name}</span>
-                          <span className="block text-xs text-brand-muted">
-                            {product.price
-                              ? `BUY ${product.price.quantity} @ ${formatINR(product.price.amount)}`
-                              : "Custom quote"}
+                  <div className="space-y-0.5">
+                    {matchingProducts.map((product, index) => {
+                      const optionIndex = matchingCategories.length + index;
+                      return (
+                        <a
+                          id={`${listId}-option-${optionIndex}`}
+                          key={product.slug}
+                          role="option"
+                          aria-selected={activeIndex === optionIndex}
+                          href={`/products/${product.slug}`}
+                          onClick={onChoose}
+                          className={`flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors ${activeIndex === optionIndex ? "bg-brand-tint" : "hover:bg-[#F6F7F9]"}`}
+                        >
+                          <img
+                            {...getResponsiveImageProps(product.image)}
+                            alt=""
+                            width="44"
+                            height="44"
+                            className="h-11 w-11 shrink-0 rounded-md border border-[#E5E7EB] bg-[#F6F7F9] object-cover"
+                          />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-bold text-[#111827]">
+                              {product.name}
+                            </span>
+                            <span className="block text-xs text-[#6B7280]">
+                              {product.subCategory}
+                              {product.price && product.price.quantity > 1
+                                ? ` • ${product.price.quantity} pcs`
+                                : ""}
+                            </span>
                           </span>
-                        </span>
-                        {product.price ? (
-                          <span className="shrink-0 text-right text-xs text-brand-muted">
-                            <del>{formatINR(product.price.marketPrice)}</del>
+                          <span className="shrink-0 text-right">
+                            {product.price ? (
+                              <>
+                                <span className="block text-sm font-extrabold text-brand-primary">
+                                  {formatINR(product.price.amount)}
+                                </span>
+                                <del className="block text-[11px] text-[#6B7280]">
+                                  {formatINR(product.price.marketPrice)}
+                                </del>
+                              </>
+                            ) : (
+                              <span className="text-xs font-semibold text-[#6B7280]">
+                                Quote
+                              </span>
+                            )}
                           </span>
-                        ) : null}
-                      </a>
-                    );
-                  })}
+                        </a>
+                      );
+                    })}
+                  </div>
                 </div>
               ) : null}
               <a
                 href={`/products?q=${encodeURIComponent(term)}`}
                 onClick={onChoose}
-                className="mt-2 flex min-h-10 items-center justify-between border-t border-brand-border px-2 pt-2 text-sm font-semibold text-brand-text hover:text-brand-primary"
+                className="mt-2 flex items-center justify-between border-t border-[#E5E7EB] px-2 pt-2.5 text-xs font-bold text-brand-primary hover:underline"
               >
-                See all results <ArrowRight className="h-4 w-4" />
+                See all results for “{term}” <ArrowRight className="h-3.5 w-3.5" />
               </a>
             </>
           ) : (
-            <p className="px-2 py-3 text-sm text-brand-muted">No matches yet. Try another search.</p>
+            <p className="px-2 py-3 text-sm text-[#6B7280]">
+              No matches for “{term}”. Try visiting cards, mugs, or t-shirts.
+            </p>
           )}
         </div>
       ) : null}
@@ -288,91 +321,118 @@ function MegaMenu({
   category,
   onNavigate,
 }: {
-  category: CatalogCategory;
+  category: CatalogCategory & { navLabel: string };
   onNavigate: () => void;
 }) {
   const products = getCatalogProductsByCategory(category.slug);
-  const groupedProducts = [...new Set(products.map((product) => product.subCategory))]
-    .map((subCategory) => ({
+  const groupedProducts = [...new Set(products.map((product) => product.subCategory))].map(
+    (subCategory) => ({
       subCategory,
       products: products.filter((product) => product.subCategory === subCategory),
-    }));
-  const columns: typeof groupedProducts[] = [[], [], []];
+    }),
+  );
+  const columns: (typeof groupedProducts)[] = [[], [], []];
   groupedProducts.forEach((group, index) => columns[index % 3].push(group));
-  const featured = products.find((product) => POPULAR_PRODUCTS.has(product.slug) && product.price)
-    ?? products.find((product) => product.price)
-    ?? products[0];
+
+  const preferredSlug = FEATURED_BY_CATEGORY[category.slug];
+  const featured =
+    products.find((product) => product.slug === preferredSlug) ??
+    products.find((product) => product.price) ??
+    products[0];
+  const featuredPricing =
+    featured?.price ? getProductPrice(featured, featured.price.quantity) : null;
 
   return (
-    <div className="absolute left-0 right-0 top-full z-50 max-h-[60vh] overflow-y-auto border-y border-brand-border bg-background shadow-elevated animate-in fade-in slide-in-from-top-1 duration-150">
-      <div className="container-page grid gap-6 py-6 lg:grid-cols-[minmax(0,3fr)_minmax(220px,1fr)]">
-        <div>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {columns.map((column, columnIndex) => (
-              <div key={columnIndex} className="space-y-5">
-                {column.map((group) => (
-                  <section key={group.subCategory}>
-                    <h3 className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-brand-muted">
-                      {group.subCategory}
-                    </h3>
-                    <ul className="space-y-0.5">
-                      {group.products.map((product) => (
-                        <li key={product.slug}>
-                          <a
-                            href={`/products/${product.slug}`}
-                            onClick={onNavigate}
-                            className="group flex min-h-9 items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-brand-tint focus-visible:bg-brand-tint"
-                          >
-                            <span className="min-w-0 flex-1 truncate">{product.name}</span>
-                            {PRODUCT_BADGES[product.slug] ? (
-                              <span className="rounded-full bg-brand-accent/20 px-1.5 py-0.5 text-[10px] font-bold text-brand-text">
-                                {PRODUCT_BADGES[product.slug]}
-                              </span>
-                            ) : null}
-                            <span className="shrink-0 text-xs text-brand-muted group-hover:text-brand-text">
-                              {productPrice(product)}
-                            </span>
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ))}
-              </div>
-            ))}
+    <div className="absolute left-0 right-0 top-full z-50 border-b border-[#E5E7EB] bg-white shadow-elevated animate-in fade-in slide-in-from-top-1 duration-150">
+      <div className="container-page grid gap-6 py-5 lg:grid-cols-4">
+        <div className="grid grid-cols-3 gap-6 lg:col-span-3">
+          {columns.map((column, columnIndex) => (
+            <div key={columnIndex} className="space-y-4">
+              {column.map((group) => (
+                <section key={group.subCategory}>
+                  <h3 className="mb-1.5 border-b border-[#E5E7EB] pb-1 text-[11px] font-extrabold uppercase tracking-wider text-brand-secondary">
+                    {group.subCategory}
+                  </h3>
+                  <ul className="space-y-0.5">
+                    {group.products.map((product) => (
+                      <li key={product.slug}>
+                        <a
+                          href={`/products/${product.slug}`}
+                          onClick={onNavigate}
+                          className="group flex items-center justify-between gap-2 rounded-md px-1.5 py-1.5 text-[13px] transition-colors hover:bg-brand-tint"
+                        >
+                          <span className="truncate font-medium text-[#111827] group-hover:font-semibold group-hover:text-brand-primary">
+                            {product.name}
+                          </span>
+                          <span className="shrink-0 text-xs font-semibold tabular-nums text-[#6B7280] group-hover:text-brand-primary">
+                            {compactPrice(product)}
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          ))}
+          <div className="col-span-3 flex items-center justify-between border-t border-[#E5E7EB] pt-3">
+            <a
+              href={`/category/${category.slug}`}
+              onClick={onNavigate}
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-primary hover:underline"
+            >
+              Shop All {category.navLabel} ({products.length}) <ArrowRight className="h-4 w-4" />
+            </a>
+            <a
+              href={whatsappUrl(`Hi Suriyan Prints, I need bulk pricing for ${category.name}.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onNavigate}
+              className="text-xs font-bold text-[#0D7A3E] hover:underline"
+            >
+              Need 50–5,000+ units? WhatsApp Quote →
+            </a>
           </div>
-          <a
-            href={`/category/${category.slug}`}
-            onClick={onNavigate}
-            className="mt-5 inline-flex min-h-10 items-center gap-1 border-t border-brand-border pt-3 text-sm font-bold text-brand-text hover:text-brand-primary"
-          >
-            Shop All {category.shortName} <ArrowRight className="h-4 w-4" />
-          </a>
         </div>
+
         {featured ? (
-          <aside className="rounded-xl border border-brand-border bg-brand-tint p-3">
-            <a href={`/products/${featured.slug}`} onClick={onNavigate} className="group block">
-              <div className="overflow-hidden rounded-lg bg-brand-product-image">
-                <img
-                  {...getResponsiveImageProps(featured.image)}
-                  alt={featured.name}
-                  className="aspect-[4/3] w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
-                  loading="lazy"
-                  decoding="async"
-                  sizes="(max-width: 1024px) 50vw, 25vw"
+          <aside className="rounded-xl border border-[#E5E7EB] bg-brand-tint p-3">
+            <a
+              href={`/products/${featured.slug}`}
+              onClick={onNavigate}
+              className="group block"
+            >
+              <div className="relative overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F6F7F9]">
+                <ProductImage
+                  slug={featured.slug}
+                  name={featured.name}
+                  imageClassName="transition-transform duration-300 group-hover:scale-105"
+                  sizes="280px"
                 />
+                {featuredPricing ? (
+                  <span className="absolute left-2 top-2 rounded-full bg-brand-accent px-2 py-0.5 text-[10px] font-extrabold text-brand-accent-foreground shadow-sm">
+                    SAVE {featuredPricing.discountPercent}%
+                  </span>
+                ) : null}
               </div>
-              <p className="mt-3 text-xs font-bold uppercase tracking-wide text-brand-muted">
-                Featured product
+              <p className="mt-2.5 text-[10px] font-extrabold uppercase tracking-wider text-brand-primary">
+                Best Seller
               </p>
-              <h3 className="mt-1 font-bold">{featured.name}</h3>
+              <h3 className="mt-0.5 truncate text-sm font-bold text-[#111827]">
+                {featured.name}
+              </h3>
               {featured.price ? (
-                <span className="mt-2 inline-flex rounded-md bg-brand-primary px-2.5 py-1.5 text-xs font-bold text-brand-primary-foreground">
-                  BUY {featured.price.quantity} @ {formatINR(featured.price.amount)}
-                </span>
+                <div className="mt-2 flex items-center gap-2">
+                  <span className="inline-flex rounded-md bg-brand-primary px-2.5 py-1 text-xs font-extrabold text-white">
+                    BUY {featured.price.quantity} @ {formatINR(featured.price.amount)}
+                  </span>
+                  <del className="text-xs text-[#6B7280]">
+                    {formatINR(featured.price.marketPrice)}
+                  </del>
+                </div>
               ) : null}
-              <span className="mt-3 flex items-center gap-1 text-sm font-bold text-brand-text group-hover:text-brand-primary">
-                Customize Now <ArrowRight className="h-4 w-4" />
+              <span className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-brand-secondary group-hover:text-brand-primary">
+                Customize Now <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </a>
           </aside>
@@ -386,10 +446,14 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [cartCount, setCartCount] = useState(0);
+  const [cartPulse, setCartPulse] = useState(false);
+  const prevCartCount = useRef(0);
   const [openCategory, setOpenCategory] = useState<string | null>(null);
   const [desktopSearchOpen, setDesktopSearchOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [mobileCategory, setMobileCategory] = useState<CatalogCategory | null>(null);
+  const [mobileCategory, setMobileCategory] = useState<
+    (CatalogCategory & { navLabel: string }) | null
+  >(null);
   const headerRef = useRef<HTMLElement>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -426,7 +490,13 @@ export function Header() {
 
   useEffect(() => {
     const updateCartCount = () => {
-      setCartCount(loadCart().reduce((total, line) => total + line.qty, 0));
+      const nextCount = loadCart().reduce((total, line) => total + line.qty, 0);
+      if (nextCount > prevCartCount.current) {
+        setCartPulse(true);
+        window.setTimeout(() => setCartPulse(false), 450);
+      }
+      prevCartCount.current = nextCount;
+      setCartCount(nextCount);
     };
     updateCartCount();
     window.addEventListener("storage", updateCartCount);
@@ -441,8 +511,7 @@ export function Header() {
     closeHeaderMenus();
     setMobileOpen(false);
     setMobileCategory(null);
-  // Route changes always dismiss transient navigation surfaces.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname, location.search, location.hash]);
 
   useEffect(() => {
@@ -465,8 +534,7 @@ export function Header() {
       document.removeEventListener("keydown", onKeyDown);
       clearTimers();
     };
-  // Functions close over state setters only; timer refs are stable.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const openCartDrawer = () => {
@@ -483,52 +551,68 @@ export function Header() {
     setMobileSearchOpen(false);
   };
 
+  const activeMegaCategory = openCategory
+    ? ORDERED_CATEGORIES.find((item) => item.slug === openCategory) ?? null
+    : null;
+
   return (
     <>
       {openCategory ? (
         <button
           type="button"
           aria-label="Close product category menu"
-          className="fixed inset-0 z-[39] cursor-default bg-black/25 backdrop-blur-[1px]"
+          className="fixed inset-0 z-[39] cursor-default bg-[#031A3E]/25 backdrop-blur-[1px]"
           onClick={closeHeaderMenus}
         />
       ) : null}
-      <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-background">
-        <div className="bg-brand-secondary py-1.5 text-brand-secondary-foreground">
-          <div className="container-page min-h-8 text-xs font-semibold">
-            <p className="no-scrollbar overflow-x-auto whitespace-nowrap py-1 text-center">
-              {SITE_CONFIG.announcement}
+
+      <header
+        ref={headerRef}
+        className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-white shadow-sm"
+      >
+        {/* Slim Navy Top Bar */}
+        <div className="bg-brand-secondary text-white">
+          <div className="container-page flex h-7 items-center justify-center text-[11px] font-semibold tracking-wide sm:h-8 sm:text-xs">
+            <p className="truncate whitespace-nowrap sm:hidden">
+              Save ~20% • Hyderabad &amp; Pan-India • GST Billing
+            </p>
+            <p className="hidden items-center gap-2 whitespace-nowrap sm:flex">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand-accent" aria-hidden="true" />
+                Save ~20% vs Market Rates
+              </span>
+              <span className="text-white/40" aria-hidden="true">•</span>
+              <span>Fast Hyderabad &amp; Pan-India Delivery</span>
+              <span className="text-white/40" aria-hidden="true">•</span>
+              <span>GST Billing</span>
+              <span className="text-white/40" aria-hidden="true">•</span>
+              <a
+                href={`tel:${SITE_CONTACT.phoneTel}`}
+                className="inline-flex items-center gap-1 font-bold text-brand-accent hover:underline"
+              >
+                <Phone className="h-3 w-3" aria-hidden="true" />
+                {SITE_CONTACT.phone}
+              </a>
             </p>
           </div>
         </div>
 
-        <div className="container-page flex min-h-[76px] items-center gap-3 py-3">
-          <button
-            type="button"
-            className="rounded-lg p-2 hover:bg-brand-tint lg:hidden"
-            onClick={() => {
-              closeHeaderMenus();
-              setMobileCategory(null);
-              setMobileOpen(true);
-            }}
-            aria-label="Open navigation menu"
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-navigation"
+        {/* Utility Bar (Compact Row 1 on Mobile: Logo | Cart + Hamburger) */}
+        <div className="container-page flex h-14 items-center gap-2.5 sm:h-16 sm:gap-4">
+          <a
+            href="/"
+            className="shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary"
           >
-            <Menu className="h-5 w-5" />
-          </button>
-
-          <a href="/" className="shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary">
             <img
               src={logoUrl}
-              alt="Suriyan Prints"
-              className="h-10 w-auto max-w-[150px] object-contain sm:max-w-[175px]"
-              width="175"
+              alt="Suriyan Prints — by Surya Enterprises"
+              className="h-8 w-auto max-w-[138px] object-contain mix-blend-multiply sm:h-10 sm:max-w-[168px]"
+              width="168"
               height="40"
             />
           </a>
 
-          <div className="mx-auto hidden w-full max-w-xl md:block">
+          <div className="mx-auto hidden w-full max-w-2xl flex-1 md:block">
             <ProductSearch
               open={desktopSearchOpen}
               onOpenChange={(open) => {
@@ -539,57 +623,106 @@ export function Header() {
             />
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
             <a
               href={SITE_CONFIG.designToolPath}
-              className="hidden min-h-10 items-center rounded-lg px-2 text-sm font-semibold hover:bg-brand-tint lg:inline-flex"
+              className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E5E7EB] px-3 text-xs font-bold text-[#111827] transition-colors duration-200 hover:border-brand-primary hover:bg-brand-tint hover:text-brand-primary lg:inline-flex"
             >
-              Design Tool
+              <Palette className="h-3.5 w-3.5 text-brand-primary" aria-hidden="true" />
+              Kit Builder
             </a>
-            <a
-              href={`tel:${SITE_CONTACT.phoneTel}`}
-              className="hidden min-h-10 items-center rounded-lg px-2 text-sm font-semibold hover:bg-brand-tint xl:inline-flex"
-            >
-              Call {SITE_CONTACT.phone}
-            </a>
-            <a
-              href={whatsappUrl("Hi Suriyan Prints, I'm interested in custom printing.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Contact Suriyan Prints on WhatsApp"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#128c4a] hover:bg-brand-tint sm:w-auto sm:gap-2 sm:px-3"
-            >
-              <MessageCircle className="h-5 w-5" />
-              <span className="hidden text-sm font-semibold text-foreground sm:inline">WhatsApp</span>
-            </a>
+
             <button
               type="button"
               onClick={openCartDrawer}
-              aria-label={`Open quote list, ${cartCount} items`}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-brand-tint"
+              aria-label={`Open cart, ${cartCount} items`}
+              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E5E7EB] bg-white px-2.5 text-xs font-bold text-[#111827] transition-colors duration-200 hover:border-brand-primary hover:bg-brand-tint sm:h-9 sm:px-3"
             >
-              <ShoppingBag className="h-5 w-5" />
-              {cartCount > 0 ? (
-                <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-accent px-1 text-[10px] font-bold text-brand-text">
-                  {cartCount}
-                </span>
-              ) : null}
+              <ShoppingBag className="h-4 w-4 text-brand-secondary" aria-hidden="true" />
+              <span className="hidden sm:inline">Cart</span>
+              <span
+                className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-extrabold tabular-nums ${cartCount > 0 ? "bg-brand-accent text-brand-accent-foreground" : "bg-[#F6F7F9] text-[#6B7280]"} ${cartPulse ? "animate-cart-bounce" : ""}`}
+              >
+                {cartCount}
+              </span>
             </button>
+
             <a
-              href="/#quote"
-              className="hidden min-h-10 items-center justify-center rounded-lg bg-brand-primary px-3 py-2 text-sm font-bold text-brand-primary-foreground hover:bg-brand-primary-hover sm:inline-flex"
+              href={whatsappUrl("Hi Suriyan Prints, I need custom printing pricing.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat on WhatsApp"
+              className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0D7A3E] px-3.5 text-xs font-bold text-white transition-colors duration-200 hover:bg-[#096030] md:inline-flex"
             >
-              Bulk Quote
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              <span>WhatsApp</span>
             </a>
+
+            <button
+              type="button"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] text-[#111827] hover:bg-[#F6F7F9] lg:hidden"
+              onClick={() => {
+                closeHeaderMenus();
+                setMobileCategory(null);
+                setMobileOpen(true);
+              }}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-navigation"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
           </div>
         </div>
 
-        <div className="relative border-t border-border">
+        {/* Mobile Row 2: Full-width Search Bar */}
+        <div className="container-page pb-2 md:hidden">
+          <ProductSearch
+            mobile
+            open={mobileSearchOpen}
+            onOpenChange={(open) => {
+              setMobileSearchOpen(open);
+              if (open) setOpenCategory(null);
+            }}
+            onChoose={chooseSuggestion}
+          />
+        </div>
+
+        {/* Mobile Row 3: Swipeable Quick-Category Chips */}
+        <div className="border-t border-[#E5E7EB] bg-white lg:hidden">
+          <nav
+            aria-label="Quick product categories"
+            className="no-scrollbar flex gap-2 overflow-x-auto px-3 py-2"
+          >
+            <a
+              href="/#all-products"
+              className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-brand-primary px-3.5 text-xs font-bold text-white"
+            >
+              All 52
+            </a>
+            {ORDERED_CATEGORIES.map((category) => (
+              <a
+                key={category.slug}
+                href={`/category/${category.slug}`}
+                className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-[#E5E7EB] bg-[#F6F7F9] px-3 text-xs font-bold text-[#111827] transition-colors duration-200 hover:border-brand-primary hover:bg-brand-tint hover:text-brand-primary"
+              >
+                {category.navLabel === "Apparel & Bags"
+                  ? "Apparel"
+                  : category.navLabel === "Signs & Banners"
+                    ? "Banners"
+                    : category.navLabel}
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        {/* Single-Row 8-Category Tab Bar */}
+        <div className="relative hidden border-t border-[#E5E7EB] bg-white lg:block">
           <nav
             aria-label="Product categories"
-            className="no-scrollbar container-page relative hidden scroll-smooth items-center justify-start gap-1 overflow-x-auto whitespace-nowrap py-1 before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-3 before:bg-gradient-to-r before:from-background before:to-transparent before:content-[''] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:z-10 after:w-3 after:bg-gradient-to-l after:from-background after:to-transparent after:content-[''] lg:flex lg:gap-0.5"
+            className="container-page flex h-11 items-center justify-between gap-0.5 overflow-hidden"
           >
-            {CATALOG_CATEGORIES.map((category) => {
+            {ORDERED_CATEGORIES.map((category) => {
               const isOpen = openCategory === category.slug;
               return (
                 <button
@@ -606,43 +739,47 @@ export function Header() {
                     setDesktopSearchOpen(false);
                     setOpenCategory(isOpen ? null : category.slug);
                   }}
-                  className={`relative inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap border-b-[2.5px] px-2.5 text-[13px] font-medium transition-colors hover:border-brand-primary hover:text-brand-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary sm:px-3 lg:text-sm ${isOpen ? "border-brand-primary text-brand-primary" : "border-transparent text-foreground"}`}
+                  className={`inline-flex h-full shrink-0 items-center gap-1 whitespace-nowrap border-b-[2.5px] px-2 text-[12.5px] font-semibold transition-colors xl:px-3 xl:text-[13.5px] ${isOpen ? "border-brand-primary text-brand-primary" : "border-transparent text-[#111827] hover:border-brand-primary hover:text-brand-primary"}`}
                 >
-                  {category.shortName}
-                  <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-150 ${isOpen ? "rotate-180" : ""}`} />
+                  {category.navLabel}
+                  <ChevronDown
+                    className={`h-3 w-3 shrink-0 transition-transform duration-150 ${isOpen ? "rotate-180 text-brand-primary" : "text-[#6B7280]"}`}
+                    aria-hidden="true"
+                  />
                 </button>
               );
             })}
             <a
-              href="/products"
-              className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-[2.5px] border-transparent px-2.5 text-[13px] font-medium hover:border-brand-primary hover:text-brand-primary sm:px-3 lg:text-sm"
+              href="/#all-products"
+              className="inline-flex h-full shrink-0 items-center whitespace-nowrap border-b-[2.5px] border-transparent px-2 text-[12.5px] font-bold text-brand-primary transition-colors hover:border-brand-primary xl:px-3 xl:text-[13.5px]"
             >
-              All products
+              All 52
             </a>
           </nav>
         </div>
 
-        {openCategory ? (() => {
-          const category = CATALOG_CATEGORIES.find((item) => item.slug === openCategory);
-          return category ? (
-            <div
-              id={`mega-menu-${category.slug}`}
-              onMouseEnter={() => {
-                if (closeTimer.current) clearTimeout(closeTimer.current);
-              }}
-              onMouseLeave={scheduleClose}
-              onFocus={() => {
-                if (closeTimer.current) clearTimeout(closeTimer.current);
-              }}
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) scheduleClose();
-              }}
-            >
-              <MegaMenu category={category} onNavigate={chooseSuggestion} />
-            </div>
-          ) : null;
-        })() : null}
+        {/* Full-Width 4-Column Mega Menu */}
+        {activeMegaCategory ? (
+          <div
+            id={`mega-menu-${activeMegaCategory.slug}`}
+            onMouseEnter={() => {
+              if (closeTimer.current) clearTimeout(closeTimer.current);
+            }}
+            onMouseLeave={scheduleClose}
+            onFocus={() => {
+              if (closeTimer.current) clearTimeout(closeTimer.current);
+            }}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                scheduleClose();
+              }
+            }}
+          >
+            <MegaMenu category={activeMegaCategory} onNavigate={chooseSuggestion} />
+          </div>
+        ) : null}
 
+        {/* Mobile Drill-Down Drawer */}
         <Sheet
           open={mobileOpen}
           onOpenChange={(open) => {
@@ -653,18 +790,25 @@ export function Header() {
           <SheetContent
             side="left"
             id="mobile-navigation"
-            className="flex h-full w-full max-w-md flex-col gap-0 overflow-hidden p-0 lg:hidden"
+            className="flex h-full w-full max-w-sm flex-col gap-0 overflow-hidden p-0 lg:hidden"
           >
-            <SheetHeader className="flex-row items-center justify-between border-b border-brand-border p-4 pr-14 text-left">
+            <SheetHeader className="flex-row items-center justify-between border-b border-[#E5E7EB] p-4 pr-12 text-left">
               <a href="/" onClick={() => setMobileOpen(false)}>
-                <img src={logoUrl} alt="Suriyan Prints" className="h-8 w-auto object-contain" width="140" height="32" />
+                <img
+                  src={logoUrl}
+                  alt="Suriyan Prints"
+                  className="h-8 w-auto object-contain mix-blend-multiply"
+                  width="136"
+                  height="32"
+                />
               </a>
               <SheetTitle className="sr-only">Navigation menu</SheetTitle>
               <SheetDescription className="sr-only">
                 Browse product categories, search products, and contact Suriyan Prints.
               </SheetDescription>
             </SheetHeader>
-            <div className="border-b border-brand-border p-4">
+
+            <div className="border-b border-[#E5E7EB] p-3">
               <ProductSearch
                 mobile
                 open={mobileSearchOpen}
@@ -672,20 +816,21 @@ export function Header() {
                 onChoose={chooseSuggestion}
               />
             </div>
+
             <div className="relative min-h-0 flex-1 overflow-hidden">
               <nav
-                aria-label={mobileCategory ? `${mobileCategory.name} products` : "Mobile product categories"}
+                aria-label="Mobile product categories"
                 className="absolute inset-0 overflow-y-auto p-3"
                 hidden={Boolean(mobileCategory)}
               >
                 <a
-                  href="/products"
+                  href="/#all-products"
                   onClick={chooseSuggestion}
-                  className="mb-2 flex min-h-12 items-center justify-between rounded-lg bg-brand-tint px-4 py-3 text-sm font-bold"
+                  className="mb-2 flex min-h-11 items-center justify-between rounded-lg bg-brand-tint px-3.5 py-2.5 text-sm font-bold text-brand-primary"
                 >
-                  Browse all products <ArrowRight className="h-4 w-4" />
+                  Browse All 52 Products <ArrowRight className="h-4 w-4" />
                 </a>
-                {CATALOG_CATEGORIES.map((category) => (
+                {ORDERED_CATEGORIES.map((category) => (
                   <button
                     key={category.slug}
                     type="button"
@@ -693,39 +838,42 @@ export function Header() {
                       setMobileSearchOpen(false);
                       setMobileCategory(category);
                     }}
-                    className="flex min-h-12 w-full items-center justify-between border-b border-brand-border px-3 py-3 text-left text-sm font-semibold hover:bg-brand-tint"
+                    className="flex min-h-12 w-full items-center justify-between border-b border-[#E5E7EB] px-2.5 py-2.5 text-left text-sm font-semibold text-[#111827] hover:bg-[#F6F7F9]"
                   >
-                    {category.name}
-                    <ChevronRight className="h-4 w-4 text-brand-muted" />
+                    <span>{category.navLabel}</span>
+                    <ChevronRight className="h-4 w-4 text-[#6B7280]" />
                   </button>
                 ))}
               </nav>
+
               {mobileCategory ? (
-                <div className="absolute inset-0 flex flex-col overflow-y-auto bg-background p-3 animate-in slide-in-from-right duration-200">
+                <div className="absolute inset-0 flex flex-col overflow-y-auto bg-white p-3 animate-in slide-in-from-right duration-200">
                   <button
                     type="button"
                     onClick={() => setMobileCategory(null)}
-                    className="mb-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-left text-sm font-semibold hover:bg-brand-tint"
+                    className="mb-2 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-left text-sm font-bold text-brand-secondary hover:bg-[#F6F7F9]"
                   >
-                    <ChevronLeft className="h-4 w-4" /> Back to Categories
+                    <ChevronLeft className="h-4 w-4" /> All Categories
                   </button>
                   <a
                     href={`/category/${mobileCategory.slug}`}
                     onClick={chooseSuggestion}
-                    className="mb-2 flex min-h-12 items-center justify-between rounded-lg bg-brand-tint px-3 py-3 text-sm font-bold"
+                    className="mb-2 flex min-h-11 items-center justify-between rounded-lg bg-brand-tint px-3 py-2 text-sm font-bold text-brand-primary"
                   >
-                    View All {mobileCategory.shortName} <ArrowRight className="h-4 w-4" />
+                    View All {mobileCategory.navLabel} <ArrowRight className="h-4 w-4" />
                   </a>
-                  <ul className="divide-y divide-brand-border">
+                  <ul className="divide-y divide-[#E5E7EB]">
                     {getCatalogProductsByCategory(mobileCategory.slug).map((product) => (
                       <li key={product.slug}>
                         <a
                           href={`/products/${product.slug}`}
                           onClick={chooseSuggestion}
-                          className="flex min-h-12 items-center gap-2 px-3 py-3 text-sm hover:bg-brand-tint"
+                          className="flex min-h-11 items-center justify-between gap-2 px-2.5 py-2 text-sm text-[#111827] hover:bg-[#F6F7F9]"
                         >
-                          <span className="min-w-0 flex-1">{product.name}</span>
-                          <span className="shrink-0 text-xs text-brand-muted">{productPrice(product)}</span>
+                          <span className="truncate font-medium">{product.name}</span>
+                          <span className="shrink-0 text-xs font-bold text-brand-primary">
+                            {compactPrice(product)}
+                          </span>
                         </a>
                       </li>
                     ))}
@@ -733,20 +881,31 @@ export function Header() {
                 </div>
               ) : null}
             </div>
-            <div className="grid shrink-0 grid-cols-3 gap-2 border-t border-brand-border bg-background p-3">
-              <a href={SITE_CONFIG.designToolPath} onClick={chooseSuggestion} className="flex min-h-12 items-center justify-center rounded-lg bg-brand-tint px-2 text-center text-xs font-semibold">
-                Design Tool
+
+            <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-[#E5E7EB] bg-white p-3">
+              <a
+                href={SITE_CONFIG.designToolPath}
+                onClick={chooseSuggestion}
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] text-xs font-bold text-[#111827]"
+              >
+                <Palette className="h-4 w-4 text-brand-primary" />
+                Kit Builder
               </a>
-              <a href={`tel:${SITE_CONTACT.phoneTel}`} onClick={chooseSuggestion} className="flex min-h-12 items-center justify-center rounded-lg bg-brand-tint px-2 text-center text-xs font-semibold">
-                Call {SITE_CONTACT.phone}
-              </a>
-              <a href={whatsappUrl("Hi Suriyan Prints, I need a quote for a bulk order.")} target="_blank" rel="noopener noreferrer" onClick={chooseSuggestion} className="flex min-h-12 items-center justify-center gap-1 rounded-lg bg-brand-primary px-2 text-center text-xs font-bold text-brand-primary-foreground">
-                <MessageCircle className="h-4 w-4" /> WhatsApp Bulk Quote
+              <a
+                href={whatsappUrl("Hi Suriyan Prints, I need a bulk quote.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={chooseSuggestion}
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg bg-[#0D7A3E] text-xs font-bold text-white"
+              >
+                <MessageCircle className="h-4 w-4" />
+                WhatsApp Quote
               </a>
             </div>
           </SheetContent>
         </Sheet>
       </header>
+
       <QuoteCartDrawer open={cartOpen} onOpenChange={setCartOpen} />
     </>
   );

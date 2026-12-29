@@ -1,15 +1,15 @@
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Clock3, Mail, MapPin, MessageCircle, Phone, ShieldCheck } from "lucide-react";
 import { CATEGORIES } from "@/data/categories";
 import { SITE_CONTACT, whatsappUrl } from "@/data/site";
-import { CORE_BENEFITS, SITE_CONFIG } from "@/data/siteConfig";
+import { SITE_CONFIG } from "@/data/siteConfig";
 import logoUrl from "../../../assets/suriyanprintslogo-optimized.jpg";
 
 export function Footer() {
   return (
-    <footer className="mt-12 border-t border-border bg-secondary text-secondary-foreground">
-      <div className="container-page grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.3fr]">
+    <footer className="mt-10 border-t border-white/10 bg-brand-secondary pb-20 text-white md:pb-0">
+      <div className="container-page grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_0.9fr_1.35fr]">
         <div>
-          <a href="/" className="inline-flex rounded-lg bg-white p-2">
+          <a href="/" className="inline-flex rounded-lg bg-white px-3 py-2 shadow-sm">
             <img
               src={logoUrl}
               alt="Suriyan Prints"
@@ -18,95 +18,101 @@ export function Footer() {
               height="36"
             />
           </a>
-          <p className="mt-2 text-xs font-semibold text-white/75">
+          <p className="mt-3 text-xs font-bold uppercase tracking-wider text-brand-accent">
             {SITE_CONFIG.brandSubtitle}
           </p>
-          <p className="mt-4 max-w-xs text-sm leading-6 text-white/75">
-            {SITE_CONFIG.description} {SITE_CONFIG.serviceArea}.
+          <p className="mt-2 text-sm font-semibold text-white/90">
+            {SITE_CONFIG.legalName} <span className="font-normal text-white/65">(Verified Proprietorship)</span>
           </p>
-          <ul className="mt-5 space-y-2 text-xs text-white/75">
-            {CORE_BENEFITS.slice(1).map((benefit) => (
-              <li key={benefit}>✓ {benefit}</li>
-            ))}
-          </ul>
+          <p className="mt-1 text-xs text-white/75">
+            Proprietor: {SITE_CONFIG.proprietor}
+          </p>
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-white">
+            <ShieldCheck className="h-3.5 w-3.5 text-brand-accent" aria-hidden="true" />
+            GSTIN: {SITE_CONFIG.gstin}
+          </p>
         </div>
 
         <div>
-          <h2 className="mb-4 text-sm font-bold text-white">Shop by category</h2>
-          <ul className="space-y-3 text-sm text-white/75">
+          <h2 className="mb-3.5 text-xs font-extrabold uppercase tracking-wider text-brand-accent">
+            Shop Categories
+          </h2>
+          <ul className="space-y-2 text-sm text-white/80">
             {CATEGORIES.map((category) => (
               <li key={category.slug}>
                 <a
                   href={`/category/${category.slug}`}
-                  className="hover:text-white hover:underline"
+                  className="transition-colors hover:text-white hover:underline"
                 >
                   {category.name}
                 </a>
               </li>
             ))}
             <li>
-              <a href="/products" className="font-semibold text-white hover:underline">
-                Browse all products
+              <a href="/#all-products" className="font-bold text-white hover:underline">
+                Browse All 52 →
               </a>
             </li>
           </ul>
         </div>
 
         <div>
-          <h2 className="mb-4 text-sm font-bold text-white">Explore</h2>
-          <ul className="space-y-3 text-sm text-white/75">
-            <li><a href="/design-services" className="hover:text-white hover:underline">Design services</a></li>
-            <li><a href="/logomaker" className="hover:text-white hover:underline">Design tool</a></li>
-            <li><a href="/#gallery" className="hover:text-white hover:underline">Project gallery</a></li>
-            <li><a href="/#about" className="hover:text-white hover:underline">About Suriyan Prints</a></li>
-            <li><a href="/#quote" className="hover:text-white hover:underline">Request a quote</a></li>
+          <h2 className="mb-3.5 text-xs font-extrabold uppercase tracking-wider text-brand-accent">
+            Tools &amp; Info
+          </h2>
+          <ul className="space-y-2 text-sm text-white/80">
+            <li><a href={SITE_CONFIG.designToolPath} className="hover:text-white hover:underline">Kit Builder</a></li>
+            <li><a href="/design-services" className="hover:text-white hover:underline">Design Services</a></li>
+            <li><a href="/#gallery" className="hover:text-white hover:underline">Project Gallery</a></li>
+            <li><a href="/#quote" className="hover:text-white hover:underline">Bulk Quote</a></li>
+            <li><a href="/products" className="hover:text-white hover:underline">Full Catalog</a></li>
           </ul>
         </div>
 
         <div>
-          <h2 className="mb-4 text-sm font-bold text-white">Contact</h2>
-          <ul className="space-y-3 text-sm text-white/75">
+          <h2 className="mb-3.5 text-xs font-extrabold uppercase tracking-wider text-brand-accent">
+            Visit &amp; Contact
+          </h2>
+          <ul className="space-y-2.5 text-sm text-white/85">
             <li>
-              <a href={`tel:${SITE_CONTACT.phoneTel}`} className="inline-flex items-center gap-2 hover:text-white hover:underline">
-                <Phone className="h-4 w-4 shrink-0" />
+              <a href={`tel:${SITE_CONTACT.phoneTel}`} className="inline-flex items-center gap-2 font-semibold hover:text-brand-accent hover:underline">
+                <Phone className="h-4 w-4 shrink-0 text-brand-accent" aria-hidden="true" />
                 {SITE_CONTACT.phone}
               </a>
             </li>
             <li>
-              <a href={`mailto:${SITE_CONTACT.email}`} className="inline-flex items-center gap-2 hover:text-white hover:underline">
-                <Mail className="h-4 w-4 shrink-0" />
-                <span className="break-all">{SITE_CONTACT.email}</span>
+              <a href={`mailto:${SITE_CONTACT.email}`} className="inline-flex items-center gap-2 break-all hover:text-brand-accent hover:underline">
+                <Mail className="h-4 w-4 shrink-0 text-brand-accent" aria-hidden="true" />
+                {SITE_CONTACT.email}
               </a>
             </li>
-            <li>
+            <li className="flex items-start gap-2 text-white/80">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent" aria-hidden="true" />
+              <span>{SITE_CONFIG.address}</span>
+            </li>
+            <li className="flex items-center gap-2 text-xs text-white/75">
+              <Clock3 className="h-4 w-4 shrink-0 text-brand-accent" aria-hidden="true" />
+              <span>{SITE_CONFIG.businessHours}</span>
+            </li>
+            <li className="pt-1">
               <a
                 href={whatsappUrl("Hi Suriyan Prints, I'm interested in custom printing.")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 hover:text-white hover:underline"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#0D7A3E] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#096030]"
               >
-                <MessageCircle className="h-4 w-4 shrink-0" />
-                WhatsApp
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                WhatsApp Order &amp; Quote
               </a>
-            </li>
-            <li className="flex items-start gap-2">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{SITE_CONFIG.address}</span>
-            </li>
-            <li className="pt-1 text-xs">
-              <span className="font-semibold text-white">Business hours:</span>{" "}
-              {SITE_CONFIG.businessHours}
             </li>
           </ul>
         </div>
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container-page flex flex-col gap-2 py-5 text-xs text-white/65 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {SITE_CONFIG.brandName}. All rights reserved.</p>
-          <p>
-            {SITE_CONFIG.legalName} · Proprietor: {SITE_CONFIG.proprietor} · GSTIN: {SITE_CONFIG.gstin}
-          </p>
+        <div className="container-page flex flex-col gap-2 py-4 text-xs text-white/70 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} {SITE_CONFIG.brandName} ({SITE_CONFIG.legalName}). All rights reserved.</p>
+          <p>Fast Hyderabad delivery • Pan-India courier shipping • GST billing</p>
         </div>
       </div>
     </footer>

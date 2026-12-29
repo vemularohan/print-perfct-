@@ -14,14 +14,16 @@ export default {
       },
     },
     fontFamily: {
-      heading: ['Outfit', 'sans-serif'],
-      body: ['DM Sans', 'sans-serif'],
+      heading: ['Outfit', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      body: ['"DM Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      sans: ['"DM Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
     },
     extend: {
       colors: {
         brand: {
           primary: {
             DEFAULT: "rgb(var(--brand-primary-rgb) / <alpha-value>)",
+            dark: "var(--brand-primary-dark)",
             hover: "var(--brand-primary-hover)",
             foreground: "var(--brand-primary-foreground)",
           },
@@ -34,6 +36,8 @@ export default {
             foreground: "var(--brand-accent-foreground)",
           },
           tint: "var(--brand-tint)",
+          "tint-navy": "var(--brand-tint-navy)",
+          "tint-gold": "var(--brand-tint-gold)",
           border: "var(--brand-border)",
           text: "var(--brand-text)",
           muted: "var(--brand-muted)",
